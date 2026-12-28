@@ -90,11 +90,12 @@ class App:
     def speak(self):
         if self.busy:
             return
-        self.working(True, 'Listening for 7 seconds...')
+        self.stop.clear()
+        self.working(True, 'Getting ready to listen...')
 
         def hear():
             try:
-                self.inbox.put(('heard', self.listen()))
+                self.inbox.put(('heard', self.listen(lambda text: self.inbox.put(('status', text)), self.stop.is_set)))
             except Exception as e:
                 self.inbox.put(('failed', str(e)))
         threading.Thread(target=hear, daemon=True).start()

@@ -112,7 +112,9 @@ screen, the action, the result) and one picture per step, with password fields p
    Left: score the real Claude alone on them, for success, time and cost.
 4. Have Claude give several suggestions per step, let the chooser pick, and keep it only if it beats Claude alone.
    Then ten real tasks. Target: 8 of 10 finished, and no risky action without approval.
-5. Better voice, with a speech model that runs on this PC.
+5. Done: better voice. Whisper `small.en` runs on this PC and stops listening when you stop talking. On ten commands read
+   aloud by Windows it got 9 exactly right, with or without background noise. The old Windows recogniser got none.
+   Left: try it with your own voice and microphone. English only for now.
 6. List the old features this replaces, and remove only the ones you agree to.
 
 Known limits today: only what is visible is listed (no scrolling yet), and Word's page can be read but not typed in.

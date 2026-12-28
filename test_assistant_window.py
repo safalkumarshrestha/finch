@@ -17,7 +17,7 @@ class Window(unittest.TestCase):
         self.replies = [plan('app'), look('app'), act('app', 1), FINISH]
         self.logged = []
         self.app = App(self.root, lambda: (self.desktop, lambda messages: self.replies.pop(0)),
-                       lambda: 'turn on the grid', lambda desktop: self.logged.append)
+                       lambda status, stopped: 'turn on the grid', lambda desktop: self.logged.append)
         self.addCleanup(self.app.close)
 
     def until(self, ready):
