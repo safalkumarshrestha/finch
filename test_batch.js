@@ -1,0 +1,41 @@
+const assert=require("node:assert/strict"),F=require("./Portable/engine"),D=require("./Portable/discovery"),L=require("./Portable/loop");
+function setup(){
+ const db=F.initial(),events=[];
+ F.teach(db,"capture",["note","priority"],{});
+ F.teach(db,"outside",["note","map"],{});
+ const io={read:()=>db,stopped:()=>false,observe:()=>{},pause:async()=>{},report:(...a)=>events.push(a),write:(a,t)=>L.apply(db,a,t)};
+ return {db,io,events,build:s=>D.batch(db,"Batch "+s,"text",{})};
+}
+(async()=>{
+ const {db,build,io,events}=setup();
+ const before=JSON.stringify(db);
+ for(const line of ["save note: a | outside: b","add task: tea | finish task: missing","save note: a | copy: b","save note: a | visual x: tea","add task: a","add task: a | ","save note: a | batch add task: b",Array(7).fill("add task: tea").join("|"),Array.from({length:5},(_,i)=>"capture: "+i).join("|")])assert.throws(()=>build(line));
+ const jobs=build("save note: a | add task: tea | prioritize: tea | finish task: tea");
+ assert.equal(JSON.stringify(db),before);
+ const result=await D.runBatch(jobs,io);
+ assert.equal(result.verified,4);
+ assert.equal(db.tasks[0].done,true);
+ assert.deepEqual(events.at(-1).slice(2),[4,4,4]);
+ const stopped=setup();let stop=false;
+ stopped.io.pause=async()=>{stop=true};
+ stopped.io.stopped=()=>stop;
+ const queue=stopped.build("capture: tea | save note: b");
+ const partial=await D.runBatch(queue,stopped.io);
+ assert.equal(partial.verified,1);assert.equal(partial.remaining.length,2);
+ assert.deepEqual(partial.remaining[0].spec.actions,["task","priority"]);
+ stop=false;stopped.io.pause=async()=>{};
+ const rest=await D.runBatch(partial.remaining,stopped.io);
+ assert.equal(rest.verified,3);assert.deepEqual(stopped.db.notes,["b","tea"]);
+ const drift=setup();
+ drift.io.pause=async()=>drift.db.notes.push("other");
+ const changed=await D.runBatch(drift.build("save note: a | save note: b"),drift.io);
+ assert.equal(changed.remaining.length,0);assert.deepEqual(drift.db.notes,["a","other"]);
+ const broken=setup();
+ broken.io.write=(a,t)=>{L.apply(broken.db,a,t);throw Error("Storage unavailable")};
+ const failed=await D.runBatch(broken.build("save note: a | add task: b"),broken.io);
+ assert.equal(failed.remaining.length,0);assert.deepEqual(broken.db.notes,["a"]);
+ const invalid=setup(),bad=invalid.build("save note: a | save note: b");
+ bad[1].spec.actions=["search"];
+ await assert.rejects(D.runBatch(bad,invalid.io));assert.equal(invalid.db.notes.length,0);
+ console.log("Batch simulation, limits, local actions, progress, unsafe writes and recovery passed.");
+})();

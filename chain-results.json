@@ -1,0 +1,56 @@
+{
+  "verified": 7,
+  "adapted_transfer": "charts/QDialog / Show scale bar \u2192 maps/QTabWidget / Display the distance ruler",
+  "adapted_trace": [
+    "Stage 1 of 2",
+    "Layers already set",
+    "Stage 2 of 2",
+    "Display the distance ruler verified"
+  ],
+  "semantic": true,
+  "transfer": "charts/QDialog / Show legend \u2192 maps/QTabWidget / Display the color key",
+  "transfer_trace": [
+    "Stage 1 of 2",
+    "Layers verified",
+    "Stage 2 of 2",
+    "Display the color key verified"
+  ],
+  "simulated_feedback_scores": [
+    0.2,
+    -0.2
+  ],
+  "spoken": "make Underline active and keep the legend visible",
+  "interpreted": "on Underline and on Show legend",
+  "semantic_trace": [
+    "Window 1 of 2",
+    "Stage 1 of 1",
+    "Underline verified",
+    "Window 2 of 2",
+    "Stage 1 of 1",
+    "Show legend verified"
+  ],
+  "command": "Enable Underline and show the legend",
+  "goal_trace": [
+    "Window 1 of 2",
+    "Stage 1 of 1",
+    "Underline verified",
+    "Window 2 of 2",
+    "Stage 1 of 1",
+    "Show legend verified"
+  ],
+  "applications": [
+    "editor/QFontDialog",
+    "charts/QDialog",
+    "maps/QTabWidget"
+  ],
+  "focus": "simulated",
+  "stale_target": "stopped before second action",
+  "trace": [
+    "Window 1 of 2",
+    "Stage 1 of 1",
+    "Underline verified",
+    "Window 2 of 2",
+    "Stage 1 of 1",
+    "Show legend verified"
+  ]
+}

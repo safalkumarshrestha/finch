@@ -1,0 +1,7 @@
+Expense report | 2026-11
+Records: 5
+Net total: 75.40
+
+Office  42.90
+Food  19.00
+Transit  13.50

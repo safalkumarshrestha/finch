@@ -1,0 +1,59 @@
+{
+  "environment": "linux",
+  "application": "GNU nano, restricted PTY",
+  "runs": [
+    {
+      "format": ".xlsx",
+      "cold": false,
+      "learned": true,
+      "verified": true,
+      "shortcuts": "OX",
+      "ms": 263.8
+    },
+    {
+      "format": ".csv",
+      "cold": false,
+      "learned": true,
+      "verified": true,
+      "shortcuts": "WQ",
+      "ms": 263.0
+    },
+    {
+      "format": ".xlsx",
+      "cold": false,
+      "learned": true,
+      "verified": true,
+      "shortcuts": "OX",
+      "ms": 248.0
+    },
+    {
+      "format": ".csv",
+      "cold": false,
+      "learned": true,
+      "verified": true,
+      "shortcuts": "WQ",
+      "ms": 240.4
+    },
+    {
+      "format": ".xlsx",
+      "cold": false,
+      "learned": true,
+      "verified": true,
+      "shortcuts": "OX",
+      "ms": 299.7
+    },
+    {
+      "format": ".csv",
+      "cold": false,
+      "learned": true,
+      "verified": true,
+      "shortcuts": "WQ",
+      "ms": 273.0
+    }
+  ],
+  "correct_untrained": 0,
+  "correct_trained": 6,
+  "verified": 6,
+  "median_ms": 263.4,
+  "python_peak_rss_bytes": 38141952
+}

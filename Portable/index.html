@@ -1,0 +1,155 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finch · Portable</title><meta name="theme-color" content="#143d36">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4ec;color:#17362f;font:16px/1.5 system-ui,sans-serif}
+main{max-width:800px;margin:auto;padding:28px 18px}header,.row,nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:36px}b{font-size:23px;letter-spacing:-1px}
+small,#status{font-size:14px;color:#466359}h1{font-size:clamp(28px,5vw,42px);line-height:1.12;letter-spacing:-1.5px;margin:10px 0 22px}
+section{background:white;padding:clamp(15px,4vw,28px);border-radius:22px;margin:14px 0;border:1px solid #dce3d9}
+button,a,input,select{font:inherit;border:1px solid #cad6ce;padding:11px 14px;border-radius:12px;background:white;color:inherit;max-width:100%}
+button,a{cursor:pointer;text-decoration:none;font-weight:550}button:hover,a:hover{background:#e7f0dd}
+.primary,nav .on{background:#143d36;color:white;border-color:#143d36}.primary:hover{background:#286255}
+input,select{min-width:0;flex:1}input{width:100%;padding:15px;background:#fafbf7}p{overflow-wrap:anywhere;white-space:pre-wrap}
+#status{min-height:24px;margin:14px 2px}h2{font-size:20px;margin:0 0 14px}nav button{border:none;background:transparent}
+#examples button{font-size:14px;padding:8px 12px}hr{border:0;border-top:1px solid #e7ebe4;margin:18px 0}
+[hidden]{display:none!important}button:disabled{opacity:.5}#badge{padding:5px 10px;border-radius:30px;background:#dee9ce}li{margin:7px 0}
+#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:7px}
+#controls button{font-size:14px;background:#f4f6ef}
+#controls button.selected{background:#dee9ce;border-color:#42664b}
+#controls.compact{grid-template-columns:1fr}
+#report{font-size:14px;overflow-wrap:anywhere}
+input[type=checkbox]{width:auto;accent-color:#143d36}
+#metrics{padding:14px;background:#e8f3dd;border-radius:12px;font-weight:600}
+#contextHint{display:block;margin-bottom:10px;overflow-wrap:anywhere}
+nav{gap:4px}nav button{padding:10px 12px}
+@media(max-width:480px){nav button{font-size:14px;padding:8px}main{padding:15px 10px}header{margin-bottom:20px}}
+</style></head><body><main>
+<header><b>◒ &nbsp;Finch</b><small id="badge"></small></header>
+<nav><button class="on" data-page="run">Command</button><button data-page="teach">Teach</button><button data-page="notes">Tasks &amp; notes</button><button data-page="manage">Agent</button></nav>
+<div id="status" role="status"></div>
+<div id="demoBar" hidden><p role="status" id="demoState"></p><div class="row"><button class="primary" id="finishDemo">Review as draft</button><button id="cancelDemo">Cancel demonstration</button></div></div>
+<section id="run"><small id="source">VOICE &nbsp; / &nbsp; TEXT</small><h1>What can I do for you?</h1>
+<input id="command" aria-label="Command" placeholder="Save note: Call Sam" maxlength="4000">
+<p class="row"><button class="primary" id="preview">Preview</button><button id="voice">Speak</button><button id="findSkill">Find routine</button></p>
+<small>Try “Keep a memo: Buy tea” or say “Keep a memo with Buy tea”. Choose an action to review.</small><br><small id="contextHint"></small><div id="examples" class="row"></div><div id="similar" class="row"></div>
+<p><small>Search by meaning with Find routine. Put any input after a colon, for example “vacation inspiration: Pokhara”.</small></p>
+<p><small>Combine local routines with “Plan save note then prioritize: Call Sam”. For voice, say “for” in place of the colon.</small></p>
+<p><small>Queue local work with “Batch save note: Buy tea | add task: Call Sam”. Say “next command” for the separator. Review all steps before Run.</small></p>
+<p><small>Compare local routines with “Optimize save note and prioritize: Book tickets”. Review the sequence before Run.</small></p>
+<details id="ledgerPanel"><summary>Expense report · pasted table</summary>
+<p>Paste CSV or tab-separated rows with Date, Category and Amount headers. Use YYYY-MM-DD dates and one currency. Bars show magnitude. This table stays in the open page until cleared.</p>
+<input type="month" id="ledgerMonth" aria-label="Report month">
+<textarea id="ledgerInput" rows="5" autocomplete="off" spellcheck="false" aria-label="Pasted expenses" placeholder="Date,Category,Amount"></textarea>
+<div class="row"><button id="ledgerRun">Analyze table</button><button id="ledgerClear">Clear table</button></div>
+<div id="ledgerResults" aria-live="polite"></div></details>
+<details id="settingHelp" hidden><summary>Desktop settings by voice or text</summary>
+<p>“Desktop settings world on” lets Finch learn which settings can reset others and suggest a safer order for independent goals.</p><p>Combine learned steps with “Desktop settings compose Project title to Ready then Language to French”. Review the source of each step.</p><p>Windows preview • Use “Desktop settings practice set Language to English then set Volume to 60” to teach a task. Recall it by name with fresh values.</p><p>Use “Desktop settings strategy on” to learn the order of independent task steps. Use “then” to require a fixed order.</p><p>Windows task preview • “Desktop settings task set Language to English then set Volume to 60”. Review each step separately.</p><p>Windows form preview • Try “Desktop settings verified adjust Volume to 42” on a test panel. Check the target and value before approval.</p><p>Windows switch preview • “Desktop settings verified on Notifications” requests review before changing a supported switch.</p><p>Windows preview • Try “Desktop settings propose open Language” for a read-only check using vision, text and accessibility.</p><p>Teach a label pair with “Desktop settings meaning Scale bar equals Distance ruler”. Review your corrections with “Desktop settings meaning”.</p><p>To reuse a saved checkbox in another app, try “Desktop settings transfer Learned on Show legend”. Use your saved routine name. Check suggested matches such as “Display the color key” before applying.</p><p>Try “Desktop settings discover on Show grid and off Show totals”. After saving the verified routines, reuse one with “Desktop settings plan off Show totals”.</p><p>Say “Desktop settings learning on” to rate verified window changes. Use “Desktop settings learning reset” to clear scores.</p><p>Try “Desktop settings interpret make Underline active and keep the legend visible” with saved routines in two applications. Check the interpreted states before approving.</p><p>Let Finch choose saved routines across apps. Try “Desktop settings goal enable Underline and show the legend”. Review the suggested actions and window titles.</p><p>Combine desktop skills with “Desktop settings chain routine Format then workflow Review”. Use your saved names and keep each target window open.</p><p>Windows · “Desktop settings form prediction on” learns which saved form you usually use next. Suggestions require review.</p><p>Windows · “Desktop settings form discovery on” suggests a reusable form after two verified multi-step runs. Use “form discovery off” to pause.</p><p>On Windows, try “Desktop settings teach form Search” with a non-sensitive form. Replay with “Desktop settings use form Search” and supply fresh values.</p><p>“Desktop settings world on” lets Finch learn which settings can reset others and suggest a safer order for independent goals.</p><p>Combine learned steps with “Desktop settings compose Project title to Ready then Language to French”. Review the source of each step.</p><p>Windows preview • Use “Desktop settings practice set Language to English then set Volume to 60” to teach a task. Recall it by name with fresh values.</p><p>Use “Desktop settings strategy on” to learn the order of independent task steps. Use “then” to require a fixed order.</p><p>Windows task preview • “Desktop settings task set Language to English then set Volume to 60”. Review each step separately.</p><p>Windows form preview · Try “Desktop settings form fill Query with Mars then choose Author for Category then press Preview expect Ready”. Use non-sensitive test data and review each step.</p><p>Experimental on Windows with Node.js and Tesseract. Try “Desktop settings pixel on Underline” for a standard checkbox. Check the live preview before approving a click.</p><p>Type or say “Finch, show the grid and hide tips” for checkboxes named Show grid and Show tips. Use “then” for a specific order.</p><p>Without saved routines, try “Desktop settings discover on Show grid and off Show tips”. Review discovery and execution separately.</p><p>Combine saved routines with “Desktop settings plan on Show grid and off Show tips”. Use “then” to preserve the order.</p><p>Try “Desktop settings select Layout” or “Desktop settings on grid”. Try “Desktop settings suggest on Show totals” to compare saved routes. If a setting moved, review the search and replacement steps separately. Enable Learn route preferences in Desktop routines for local ranking. Try “Desktop settings workflow Formatting” to load a named workflow. In “desktop routines”, enable Learn verification timing for local adaptation. Use Pin window to queue changes in several open windows. For nested tree sections, try “Desktop settings navigate on Show legend”. Review navigation first and the discovered route separately. To locate a hidden checkbox, try “Desktop settings find on Show totals”. Review the tabs before searching, then use Save sequence. Run opens the review panel. Switch to the target when prompted, save the proposed settings and review them before applying.</p></details>
+<div id="extensionPreview" hidden><h2>Browser command</h2>
+<p id="extText"></p><small>Only the linked extension receives this text. The command is valid for two minutes and replaces any pending command. Review edits on the destination tab.</small>
+<p><button class="primary" id="sendExt">Send for review</button></p></div>
+<div id="review" hidden><hr><h2>Review actions</h2><p id="route"></p><div id="options"></div><ol id="steps"></ol><p id="payload"></p><small id="notice"></small>
+<p id="autobox" hidden><label><input type="checkbox" id="autoreward" style="width:auto"> Learn from verified taught routines after full completion</label></p>
+<p class="row"><button class="primary" id="start">Run</button><a id="handoff" hidden>Open app</a></p></div>
+<button id="resume" hidden>Review remaining steps</button><button id="stop" hidden>Stop after current step</button>
+<ol id="trace" aria-live="polite"></ol>
+<div hidden id="nextAction"><hr><h3>Suggested next step</h3>
+<small id="nextReason" aria-live="polite"></small>
+<p>Uses the same text as your last command.</p>
+<div class="row"><button id="nextPreview"></button><button id="nextDismiss">Dismiss</button></div></div>
+<div id="rate" hidden><p id="evidence"></p><p>Did your routine work?</p><button id="yes">Yes</button> <button id="no">No</button></div>
+</section>
+<section id="teach" hidden><h2>Teach a phrase</h2><input id="name" aria-label="Routine name" placeholder="Example: trip idea" maxlength="64">
+<p class="row"><select id="action" aria-label="Action"></select><button id="add">Add step</button></p><ol id="draft"></ol>
+<div class="row"><button id="save" class="primary">Save routine</button><button id="back">Remove last</button></div>
+<p><small>Each step uses the same text. Put an app handoff last. Teach two versions with the same name. In Preview, choose a preferred version to train Finch without running it.</small></p>
+<hr><h2>Teach by demonstration</h2>
+<p>Run local commands with the same text. For example, save a note and add a task. These actions make real changes. Review the steps before saving.</p>
+<button id="startDemo">Start demonstration</button>
+<hr><h2>Suggested routines</h2>
+<label><input type="checkbox" id="discover" style="width:auto"> Look for repeated local actions</label>
+<p><small>Run the same combination of local actions twice. For example, save a note and prioritize a task with the same text. Recent combinations and those used across sessions rank higher.</small></p>
+<p><label><input type="checkbox" id="predict" style="width:auto"> Suggest a next step when discovery is on</label><br>
+<small>For this session. The score reflects recent matching combinations and the amount of evidence. Suggestions require review.</small></p>
+<label><input id="rememberFlows" type="checkbox" style="width:auto"> Remember workflows across sessions</label>
+<p><small>Starts a fresh history in this browser. Stores action sequences, session numbers and hidden suggestions. Turning it off erases this history.</small></p>
+<p id="workflowStats"></p><div class="row"><button id="clearFlows" hidden>Clear workflow history</button><button id="unhideFlows" hidden>Show hidden suggestions</button></div>
+<details><summary>Workflow learning</summary>
+<p id="insight"></p><small>Finch learns to predict the next action from earlier combinations. It checks the latest one separately. An unusual sequence can still be intentional.</small>
+</details>
+<div id="mined"></div>
+<details><summary>Skill graph</summary>
+<p><small>See shared actions and possible new routines. Review an extension to copy its steps into Teach. Nothing runs or saves automatically.</small></p>
+<div id="skillGraph"></div></details>
+<hr><h2>Local learning</h2>
+<details><summary>Learned expressions</summary><p>Saved locally for voice and text. Removing an expression retrains the classifier on the remaining examples.</p><div id="expressions"></div></details><p id="stats"></p><div class="row"><button id="undo">Undo last update</button><button id="forget">Reset learning</button></div>
+<p><small>Voice and typed commands can favor different routines. Reset removes ratings and learned preferences. Your routines and notes stay here.</small></p>
+<hr><h2>Move routines between devices</h2>
+<small>Exports phrases, actions and ratings. No notes or command inputs. Review phrase names for personal information.</small>
+<p class="row"><button id="export">Export JSON</button><button id="import">Import JSON</button></p>
+<details id="transferBox"><summary>Transfer routine text</summary>
+<textarea id="transfer" rows="4" maxlength="131072" style="width:100%" aria-label="Routine JSON" placeholder="Paste routine JSON to review"></textarea>
+<button id="fromText">Review pasted routines</button></details>
+<input hidden type="file" id="file" accept=".json,application/json">
+<div id="incoming" hidden><p id="summary"></p><button id="accept">Add reviewed routines</button> <button id="cancel">Cancel</button></div>
+<hr><h2>My routines</h2><div id="library"></div></section>
+<section id="notes" hidden><h2>Tasks</h2><div id="tasks"></div><hr><h2>Notes</h2><div id="saved"></div></section>
+<section id="manage" hidden>
+<h2>Task context</h2>
+<label><input id="contextToggle" type="checkbox"> Remember the last verified task on this device</label>
+<p id="currentTask"></p><button id="clearContext">Forget last task</button>
+<hr><h2>Recent performance</h2>
+<p id="metrics"></p><p id="timing"></p>
+<small>Last 50 runs. Times include waits between steps and exclude manual follow-up. External requests do not confirm completion.</small>
+<p><button id="clearMetrics">Clear run statistics</button></p>
+<hr><h2>Background learning</h2>
+<label><input id="background" type="checkbox"> Replay rated examples after feedback while Finch is open</label>
+<p><small>Runs on this device. No microphone, screen or task content is sent to the worker. Progress is saved only if replay error falls and retained choices stay unchanged.</small></p>
+<button id="replay">Run replay now</button><p role="status" id="training"></p><small id="loss"></small>
+<hr><h2>Model checkpoints</h2>
+<p><small>Up to three local snapshots of routines, ratings, replay and weights. Restoring replaces those items. Tasks and notes stay intact.</small></p>
+<div class="row"><input aria-label="Checkpoint name" id="pointName" maxlength="48" placeholder="Checkpoint name"><button id="checkpoint">Save checkpoint</button></div>
+<div id="points"></div>
+<hr><h2>Device support</h2>
+<small>Detected interfaces may still need permission or a compatible app.</small><ul id="capabilities"></ul>
+<div id="browserPractice" hidden><hr><h2>Browser routines</h2>
+<p>Load the Browser folder as an unpacked extension in desktop Chrome or Edge. Use it on a practice form before other sites.</p>
+<p>After installation, reload this page and copy the ID from the extension’s Connect Finch Portable menu. Use only the ID of your own Finch extension.</p>
+<input id="extId" aria-label="Extension ID" placeholder="Extension ID" maxlength="32"><p class="row"><button id="linkExt">Connect</button><button id="unlinkExt">Disconnect</button><button id="cancelExt">Clear pending</button></p>
+<p id="extStatus"></p>
+<small>Try “Browser Reading with Mars” or type “Browser Reading: Mars” in Command. The extension still needs your approval on the target page.</small>
+<p><a href="practice.html" target="_blank" rel="noopener">Open practice form</a></p></div>
+</section>
+<section id="surface"><h2>Action palette</h2>
+<small id="hint">Select an action to start a command. Highlighted controls match the preview.</small>
+<p id="controls"></p><div class="row"><button id="layout">Change layout</button><button id="inspect">Inspect controls</button></div><div id="report"></div></section>
+<section id="vision"><h2>Screen comparison</h2>
+<small>Use non-sensitive screenshots. Choose one image to inspect, or two of the same size to compare. No actions run. Load a matching native snapshot below to cross-check labels.</small>
+<p class="row"><button id="demoimage">Try example</button><button id="loadfirst">Before</button><button id="loadlast">After</button><button id="capture">Capture one frame</button><button id="erase">Clear images</button></p>
+<input hidden id="imagefile" type="file" accept="image/png,image/jpeg,image/webp">
+<input id="goal" aria-label="Expected text" placeholder="Optional exact line, e.g. Saved" maxlength="120">
+<p class="row"><button id="compare" class="primary">Inspect</button><button id="readtext">Read text locally</button></p>
+<label for="boxLabel">Find a checkbox after reading text locally</label>
+<div class="row"><input id="boxLabel" placeholder="Exact label, e.g. Underline" maxlength="120" autocomplete="off"><button id="locateBox">Locate checkbox</button></div>
+<p id="outcome" role="status">Capture replaces Before. To capture After, load a second screenshot.</p>
+<canvas hidden id="overlay" style="width:100%;height:auto" aria-label="Detected controls and change bounds"></canvas>
+<h3>Find a visual target</h3>
+<small>Teach one numbered region, then inspect another image. Blue marks a suggested match. Correct it with Teach or Reject. Examples stay in this tab unless you save a target. No clicks are sent.</small>
+<p id="targetResult" role="status"></p>
+<div class="row"><button id="swapExample" hidden>Swap example buttons</button><button id="clearTarget">Clear examples</button></div>
+<details><summary>Save a visual target and link an action</summary>
+<p>Save up to eight names, linked actions and visual features locally. Features can reveal patterns. Screenshots and recognized words are excluded. Delete saved entries separately.</p>
+<input id="targetName" maxlength="40" placeholder="Target name" aria-label="Target name">
+<select id="targetAction" aria-label="Linked action"></select>
+<button id="saveTarget">Save target</button>
+<p>Load a current screenshot, then type “Visual inbox: Call Sam” or say “Visual inbox with Call Sam”. For a desktop launcher use only “Visual inbox”. Review the blue region and action before Run.</p>
+<div id="savedTargets"></div></details>
+<div id="regions" style="max-height:300px;overflow:auto;overflow-wrap:anywhere"></div></section>
+<section><h2>Native snapshot</h2>
+<small>Review a desktop or Android inspection, or an iOS action list. Read-only. Labels may be private. Only load trusted files.</small>
+<p class="row"><button id="loadscreen">Choose JSON</button><button id="clearview">Clear</button></p>
+<input type="file" hidden id="snapshotfile" accept=".json,application/json">
+<details><summary>Paste snapshot text</summary>
+<textarea id="rawscreen" aria-label="Snapshot JSON" style="width:100%" rows="4" maxlength="524288"></textarea><button id="readscreen">Inspect text</button></details>
+<p id="screentitle" role="status"></p><div id="screenrows" style="max-height:340px;overflow:auto;overflow-wrap:anywhere"></div></section>
+<small>Finch 1.4 · Routines and notes stay in this browser profile. Browser speech may send audio to a recognition service. Use keyboard dictation if Speak is unavailable.</small>
+</main><script src="policy.js"></script><script src="engine.js"></script><script src="perception.js"></script><script src="vision.js"></script><script src="loop.js"></script><script src="experience.js"></script><script src="graph.js"></script><script src="discovery.js"></script><script src="runtime.js"></script><script src="semantic.js"></script><script src="intent.js"></script><script src="agent.js"></script><script src="app.js"></script><script src="bridge.js"></script><script src="viewer.js"></script><script src="ledger.js"></script><script src="dashboard.js"></script></body></html>

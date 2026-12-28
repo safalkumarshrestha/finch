@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finch · Form practice</title>
+<style>
+body{margin:0;background:#eef2e8;color:#193d35;font:17px/1.5 system-ui}main{max-width:550px;margin:8vh auto;padding:24px}h1{font-size:34px;line-height:1.1}form{background:white;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:20px}
+input,select,button{font:inherit;padding:10px;border:1px solid #aebbb4;border-radius:10px;max-width:100%;box-sizing:border-box}
+input[type=search],select{display:block;width:100%;margin-top:5px}
+input[type=checkbox]{accent-color:#09665a;width:18px;height:18px}
+button{background:#193d35;color:white;cursor:pointer}output{display:block;padding:16px;overflow-wrap:anywhere}
+</style></head><body><main><small>FINCH / PRACTICE</small><h1>Set up a reading list</h1>
+<p>Open Finch form routines from the browser toolbar. Scan this tab, set a topic, choose a sort order and switch on compact rows.</p>
+<form id="practice" autocomplete="off">
+<label>Topic<input type="search" placeholder="Enter a topic"></label>
+<label>Sort order<select><option>Title</option><option>Newest first</option><option>Author</option></select></label>
+<label><input type="checkbox"> Compact rows</label>
+</form>
+<output id="summary"></output>
+<button id="move">Move fields</button> <button id="clear">Reset example</button>
+<p>Reset and move the fields. Load your saved routine, enter another topic and check the preview. This example stores nothing.</p>
+</main><script src="practice.js"></script></body></html>

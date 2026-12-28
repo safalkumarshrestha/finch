@@ -1,0 +1,756 @@
+{
+  "backend": "Qt offscreen, in process",
+  "runs": [
+    {
+      "dialog": "isolated-evaluation/QFontDialog",
+      "command": "Reproduce demonstrated underline",
+      "trace": [
+        "Underline verified",
+        "Underline already set"
+      ],
+      "ms": 13.51
+    },
+    {
+      "dialog": "isolated-evaluation/QFontDialog",
+      "command": "on strikeout",
+      "trace": [
+        "Strikeout verified",
+        "Strikeout already set"
+      ],
+      "ms": 15.34
+    },
+    {
+      "dialog": "isolated-evaluation/QgsNewVectorLayerDialog",
+      "command": "select M values",
+      "trace": [
+        "M values verified",
+        "M values already set"
+      ],
+      "ms": 26.85
+    },
+    {
+      "dialog": "isolated-evaluation/QgsNewVectorLayerDialog",
+      "command": "select None",
+      "trace": [
+        "None verified",
+        "None already set"
+      ],
+      "ms": 21.77
+    },
+    {
+      "dialog": "isolated-evaluation/QgsProjectionSelectionDialog",
+      "command": "on deprecated",
+      "trace": [
+        "Hide deprecated CRSs verified",
+        "Hide deprecated CRSs already set"
+      ],
+      "ms": 76.76
+    },
+    {
+      "dialog": "isolated-evaluation/QTabWidget",
+      "command": "select Layout",
+      "trace": [
+        "Layout verified",
+        "Layout already set"
+      ],
+      "ms": 3.79
+    },
+    {
+      "dialog": "isolated-evaluation/QTabWidget",
+      "command": "Select Data then enable Show totals",
+      "trace": [
+        "Stage 1 of 2",
+        "Data verified",
+        "Stage 2 of 2",
+        "Show totals verified",
+        "Stage 1 of 2",
+        "Data already set",
+        "Stage 2 of 2",
+        "Show totals already set"
+      ],
+      "ms": 5.92
+    },
+    {
+      "dialog": "isolated-evaluation/QTabWidget",
+      "command": "find on Show totals",
+      "trace": [
+        "Restored Layout with Show totals unchanged",
+        "Stage 1 of 2",
+        "Data verified",
+        "Stage 2 of 2",
+        "Show totals verified"
+      ],
+      "ms": 14.52
+    },
+    {
+      "dialog": "isolated-evaluation/QTabWidget",
+      "command": "navigate on Show legend",
+      "trace": [
+        "Returned to Overview without changing Show legend",
+        "Stage 1 of 4",
+        "Data verified",
+        "Stage 2 of 4",
+        "Display verified",
+        "Stage 3 of 4",
+        "Charts verified",
+        "Stage 4 of 4",
+        "Show legend verified",
+        "Stage 1 of 4",
+        "Data already set",
+        "Stage 2 of 4",
+        "Display already set",
+        "Stage 3 of 4",
+        "Charts already set",
+        "Stage 4 of 4",
+        "Show legend already set"
+      ],
+      "ms": 109.38
+    },
+    {
+      "dialog": "isolated-evaluation/QTabWidget",
+      "command": "suggest on Show totals",
+      "before": "A old layout",
+      "after": "B current data",
+      "trace": [
+        "Stage 1 of 2",
+        "Layout verified",
+        "Stage 2 of 2",
+        "Missing or ambiguous setting: Show totals",
+        "Stage 1 of 2",
+        "Data verified",
+        "Stage 2 of 2",
+        "Show totals verified"
+      ],
+      "ms": 33.29
+    },
+    {
+      "dialog": "isolated-evaluation/QTabWidget",
+      "command": "Recover moved Show totals with one stale route",
+      "trace": [
+        "Stage 1 of 2",
+        "Data verified",
+        "Stage 2 of 2",
+        "Search restored Data. Show totals unchanged.",
+        "Stage 1 of 2",
+        "Layout verified",
+        "Stage 2 of 2",
+        "Show totals verified",
+        "Verified move from Data to Layout"
+      ],
+      "ms": 62.6
+    },
+    {
+      "dialog": "isolated-evaluation/QTabWidget",
+      "command": "on Show grid and off Show tips and on Show totals",
+      "routines": [
+        "grid",
+        "totals",
+        "tips"
+      ],
+      "visits": [
+        1,
+        2
+      ],
+      "trace": [
+        "Stage 1 of 4",
+        "Layout verified",
+        "Stage 2 of 4",
+        "Show grid verified",
+        "Show totals verified",
+        "Stage 3 of 4",
+        "Data verified",
+        "Stage 4 of 4",
+        "Show tips verified"
+      ],
+      "ms": 31.76
+    },
+    {
+      "dialog": "isolated-evaluation/QTabWidget",
+      "command": "on Show grid then off Show tips then on Show totals",
+      "routines": [
+        "grid",
+        "tips",
+        "totals"
+      ],
+      "visits": [
+        1,
+        2,
+        1
+      ],
+      "trace": [
+        "Stage 1 of 6",
+        "Layout verified",
+        "Stage 2 of 6",
+        "Show grid verified",
+        "Stage 3 of 6",
+        "Data verified",
+        "Stage 4 of 6",
+        "Show tips verified",
+        "Stage 5 of 6",
+        "Layout verified",
+        "Stage 6 of 6",
+        "Show totals verified"
+      ],
+      "ms": 40.16
+    },
+    {
+      "dialog": "isolated-evaluation/QTabWidget",
+      "command": "on Show grid and on Show legend and off Show totals",
+      "saved_routines": 0,
+      "discovery_visits": [
+        1,
+        0,
+        2,
+        0
+      ],
+      "trace": [
+        "Stage 1 of 6",
+        "Layout verified",
+        "Stage 2 of 6",
+        "Show grid verified",
+        "Show totals verified",
+        "Stage 3 of 6",
+        "Data verified",
+        "Stage 4 of 6",
+        "Display verified",
+        "Stage 5 of 6",
+        "Charts verified",
+        "Stage 6 of 6",
+        "Show legend verified"
+      ],
+      "ms": 113.02
+    },
+    {
+      "dialog": "isolated-evaluation/QTabWidget",
+      "acquired": [
+        "Learned on Show grid",
+        "Learned on Show legend",
+        "Learned off Show totals"
+      ],
+      "reused": [
+        "Learned off Show totals"
+      ],
+      "trace": [
+        "Stage 1 of 2",
+        "Layout verified",
+        "Stage 2 of 2",
+        "Show totals verified"
+      ]
+    },
+    {
+      "dialog": "isolated-evaluation/QTabWidget",
+      "command": "on Axis marks and on Color guide and off Row counts",
+      "saved_routines": 0,
+      "discovery_visits": [
+        1,
+        0,
+        2,
+        0
+      ],
+      "trace": [
+        "Stage 1 of 6",
+        "Layout verified",
+        "Stage 2 of 6",
+        "Axis marks verified",
+        "Row counts verified",
+        "Stage 3 of 6",
+        "Data verified",
+        "Stage 4 of 6",
+        "Display verified",
+        "Stage 5 of 6",
+        "Charts verified",
+        "Stage 6 of 6",
+        "Color guide verified"
+      ],
+      "ms": 106.36
+    },
+    {
+      "dialog": "isolated-evaluation/QTabWidget",
+      "acquired": [
+        "Learned on Axis marks",
+        "Learned on Color guide",
+        "Learned off Row counts"
+      ],
+      "reused": [
+        "Learned off Row counts"
+      ],
+      "trace": [
+        "Stage 1 of 2",
+        "Layout verified",
+        "Stage 2 of 2",
+        "Row counts verified"
+      ]
+    },
+    {
+      "dialog": "isolated-evaluation/QTabWidget",
+      "command": "Could you hide tips after showing the grid?",
+      "parsed": "on Show grid then off Show tips",
+      "trace": [
+        "Stage 1 of 4",
+        "Layout verified",
+        "Stage 2 of 4",
+        "Show grid verified",
+        "Stage 3 of 4",
+        "Data verified",
+        "Stage 4 of 4",
+        "Show tips verified"
+      ],
+      "ms": 82.37
+    },
+    {
+      "dialog": "isolated-evaluation/QTabWidget",
+      "command": "Please switch Show grid off.",
+      "parsed": "off Show grid",
+      "trace": [
+        "Stage 1 of 2",
+        "Layout verified",
+        "Stage 2 of 2",
+        "Show grid verified"
+      ],
+      "ms": 72.84
+    },
+    {
+      "dialog": "Two QFontDialogs",
+      "command": "Underline report, strike out caption",
+      "trace": [
+        "Window 1 of 2",
+        "Stage 1 of 1",
+        "Underline verified",
+        "Window 2 of 2",
+        "Stage 1 of 1",
+        "Strikeout verified"
+      ],
+      "ms": 31.01
+    },
+    {
+      "dialog": "Reopened QFontDialogs",
+      "command": "Learn, save, reload, rebind and replay twice",
+      "trace": [
+        "Window 1 of 2",
+        "Stage 1 of 1",
+        "Underline verified",
+        "Window 2 of 2",
+        "Stage 1 of 1",
+        "Strikeout verified",
+        "Window 1 of 2",
+        "Stage 1 of 1",
+        "Underline already set",
+        "Window 2 of 2",
+        "Stage 1 of 1",
+        "Strikeout already set"
+      ],
+      "ms": 141.4
+    },
+    {
+      "dialog": "QFontDialog",
+      "command": "Adaptive verification timing",
+      "samples": [
+        {
+          "mode": "fixed",
+          "ms": 132.76,
+          "waits": [
+            120
+          ]
+        },
+        {
+          "mode": "fixed",
+          "ms": 132.07,
+          "waits": [
+            120
+          ]
+        },
+        {
+          "mode": "fixed",
+          "ms": 131.47,
+          "waits": [
+            120
+          ]
+        },
+        {
+          "mode": "fixed",
+          "ms": 130.3,
+          "waits": [
+            120
+          ]
+        },
+        {
+          "mode": "fixed",
+          "ms": 133.41,
+          "waits": [
+            120
+          ]
+        },
+        {
+          "mode": "fixed",
+          "ms": 130.82,
+          "waits": [
+            120
+          ]
+        },
+        {
+          "mode": "training",
+          "ms": 168.05,
+          "waits": [
+            120,
+            30
+          ]
+        },
+        {
+          "mode": "training",
+          "ms": 78.93,
+          "waits": [
+            30,
+            30
+          ]
+        },
+        {
+          "mode": "training",
+          "ms": 121.39,
+          "waits": [
+            75,
+            30
+          ]
+        },
+        {
+          "mode": "training",
+          "ms": 83.32,
+          "waits": [
+            30,
+            30
+          ]
+        },
+        {
+          "mode": "training",
+          "ms": 81.95,
+          "waits": [
+            30,
+            30
+          ]
+        },
+        {
+          "mode": "training",
+          "ms": 79.95,
+          "waits": [
+            30,
+            30
+          ]
+        },
+        {
+          "mode": "reload",
+          "ms": 78.97,
+          "waits": [
+            30,
+            30
+          ]
+        },
+        {
+          "mode": "reload",
+          "ms": 77.28,
+          "waits": [
+            30,
+            30
+          ]
+        },
+        {
+          "mode": "reload",
+          "ms": 85.43,
+          "waits": [
+            30,
+            30
+          ]
+        },
+        {
+          "mode": "reload",
+          "ms": 88.26,
+          "waits": [
+            30,
+            30
+          ]
+        },
+        {
+          "mode": "reload",
+          "ms": 81.18,
+          "waits": [
+            30,
+            30
+          ]
+        },
+        {
+          "mode": "reload",
+          "ms": 86.3,
+          "waits": [
+            30,
+            30
+          ]
+        }
+      ],
+      "median_ms": {
+        "fixed": 131.76999999999998,
+        "training": 82.63499999999999,
+        "reload": 83.305
+      }
+    },
+    {
+      "dialog": "QFontDialog pixels only",
+      "neural_score": 1.0,
+      "command": "Underline",
+      "scale": 1,
+      "box": {
+        "x": 23,
+        "y": 371,
+        "w": 14,
+        "h": 14,
+        "state": "marked",
+        "center": [
+          30,
+          378
+        ]
+      },
+      "max_axis_error_px": 1
+    },
+    {
+      "dialog": "QFontDialog pixels only",
+      "neural_score": 0.99957,
+      "command": "Strikeout",
+      "scale": 1,
+      "box": {
+        "x": 23,
+        "y": 337,
+        "w": 14,
+        "h": 14,
+        "state": "empty",
+        "center": [
+          30,
+          344
+        ]
+      },
+      "max_axis_error_px": 1
+    },
+    {
+      "dialog": "QFontDialog pixels only",
+      "neural_score": 1.0,
+      "command": "Underline",
+      "scale": 2,
+      "box": {
+        "x": 46,
+        "y": 742,
+        "w": 28,
+        "h": 28,
+        "state": "marked",
+        "center": [
+          60,
+          756
+        ]
+      },
+      "max_axis_error_px": 2
+    },
+    {
+      "dialog": "QFontDialog pixels only",
+      "neural_score": 0.99957,
+      "command": "Strikeout",
+      "scale": 2,
+      "box": {
+        "x": 46,
+        "y": 674,
+        "w": 28,
+        "h": 28,
+        "state": "empty",
+        "center": [
+          60,
+          688
+        ]
+      },
+      "max_axis_error_px": 2
+    },
+    {
+      "dialog": "QFontDialog pixels only",
+      "neural_score": 0.99957,
+      "command": "Underline",
+      "scale": 1,
+      "box": {
+        "x": 23,
+        "y": 371,
+        "w": 14,
+        "h": 14,
+        "state": "empty",
+        "center": [
+          30,
+          378
+        ]
+      },
+      "max_axis_error_px": 1
+    },
+    {
+      "dialog": "QFontDialog pixels only",
+      "neural_score": 1.0,
+      "command": "Strikeout",
+      "scale": 1,
+      "box": {
+        "x": 23,
+        "y": 337,
+        "w": 14,
+        "h": 14,
+        "state": "marked",
+        "center": [
+          30,
+          344
+        ]
+      },
+      "max_axis_error_px": 1
+    },
+    {
+      "dialog": "QFontDialog pixels only",
+      "neural_score": 0.99957,
+      "command": "Underline",
+      "scale": 2,
+      "box": {
+        "x": 46,
+        "y": 742,
+        "w": 28,
+        "h": 28,
+        "state": "empty",
+        "center": [
+          60,
+          756
+        ]
+      },
+      "max_axis_error_px": 2
+    },
+    {
+      "dialog": "QFontDialog pixels only",
+      "neural_score": 1.0,
+      "command": "Strikeout",
+      "scale": 2,
+      "box": {
+        "x": 46,
+        "y": 674,
+        "w": 28,
+        "h": 28,
+        "state": "marked",
+        "center": [
+          60,
+          688
+        ]
+      },
+      "max_axis_error_px": 2
+    },
+    {
+      "dialog": "Read-only screenshot CLI",
+      "result": {
+        "label": "Strikeout",
+        "center": [
+          60,
+          688
+        ],
+        "size": 28,
+        "state": "marked",
+        "read_only": true
+      }
+    },
+    {
+      "dialog": "Live Qt pixel action",
+      "goal": true,
+      "verdict": "One click sent. Visual result verified.",
+      "clicks_so_far": 1,
+      "ms": 3264.8
+    },
+    {
+      "dialog": "Live Qt pixel action",
+      "goal": true,
+      "verdict": "Already set. No click sent.",
+      "clicks_so_far": 1,
+      "ms": 2075.6
+    },
+    {
+      "dialog": "Live Qt pixel action",
+      "goal": false,
+      "verdict": "One click sent. Visual result verified.",
+      "clicks_so_far": 2,
+      "ms": 3113.8
+    },
+    {
+      "dialog": "Qt form",
+      "role": "fill",
+      "verdict": "Query verified."
+    },
+    {
+      "dialog": "Qt form",
+      "role": "choose",
+      "verdict": "Category verified."
+    },
+    {
+      "dialog": "Qt form",
+      "role": "press",
+      "verdict": "Preview verified."
+    },
+    {
+      "dialog": "Qt form",
+      "command": "Demonstrate and replay new values",
+      "trace": [
+        "Query verified.",
+        "Category verified.",
+        "Preview verified."
+      ],
+      "template": {
+        "app": "QtTest",
+        "steps": [
+          {
+            "role": "fill",
+            "label": "Query"
+          },
+          {
+            "role": "choose",
+            "label": "Category"
+          },
+          {
+            "role": "press",
+            "label": "Preview",
+            "expect": "Ready"
+          }
+        ]
+      }
+    },
+    {
+      "dialog": "Qt form",
+      "command": "Discover repeated form after restart",
+      "verified_runs": 2,
+      "proposed": {
+        "app": "QtTest",
+        "steps": [
+          {
+            "role": "fill",
+            "label": "Query"
+          },
+          {
+            "role": "choose",
+            "label": "Category"
+          },
+          {
+            "role": "press",
+            "label": "Preview",
+            "expect": "Ready"
+          }
+        ]
+      }
+    },
+    {
+      "dialog": "Qt form",
+      "command": "Predict next saved form",
+      "sequence": [
+        "query",
+        "category",
+        "query",
+        "category",
+        "query"
+      ],
+      "predictions": [
+        null,
+        null,
+        null,
+        null,
+        "category"
+      ]
+    }
+  ],
+  "verified": 40
+}

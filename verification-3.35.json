@@ -1,0 +1,540 @@
+{
+  "version": "3.35",
+  "utc": "2026-12-28T16:37:38.363192+00:00",
+  "checks": {
+    "core": {
+      "status": "passed",
+      "exit": 0,
+      "seconds": 23.96,
+      "detail": "331 Python tests, JS suite and five simulated device profiles passed."
+    },
+    "browser": {
+      "status": "failed",
+      "exit": 1,
+      "seconds": 1.35,
+      "detail": "Missing Chromium executable."
+    },
+    "android": {
+      "status": "failed",
+      "exit": 1,
+      "seconds": 0.05,
+      "detail": "Gradle missing."
+    },
+    "ios": {
+      "status": "failed",
+      "exit": 1,
+      "seconds": 0.05,
+      "detail": "xcodebuild missing."
+    },
+    "live_editor": {
+      "status": "passed",
+      "verified": 6
+    },
+    "gui": {
+      "status": "passed",
+      "verified": 40
+    },
+    "chain": {
+      "status": "passed",
+      "verified": 7
+    },
+    "world": {
+      "status": "passed",
+      "detail": "Detected reset in offscreen Qt with simulated approval, then reordered task after reloading scores. Windows adapter untested."
+    }
+  },
+  "matching_diagnostic": {
+    "parameters": 696,
+    "correct": 9,
+    "abstained": 1,
+    "wrong": 0,
+    "cases": [
+      {
+        "label": "Display the map legend",
+        "expected": 0,
+        "predicted": 0
+      },
+      {
+        "label": "Show the grid lines",
+        "expected": 1,
+        "predicted": 1
+      },
+      {
+        "label": "Display the help tips",
+        "expected": 2,
+        "predicted": 2
+      },
+      {
+        "label": "Show the number lines",
+        "expected": 3,
+        "predicted": 3
+      },
+      {
+        "label": "Display the sidebar",
+        "expected": 4,
+        "predicted": 4
+      },
+      {
+        "label": "Show the status line",
+        "expected": 5,
+        "predicted": 5
+      },
+      {
+        "label": "Display the tools bar",
+        "expected": 6,
+        "predicted": 6
+      },
+      {
+        "label": "Enable text wrapping",
+        "expected": 7,
+        "predicted": null
+      },
+      {
+        "label": "Use night theme",
+        "expected": 8,
+        "predicted": 8
+      },
+      {
+        "label": "Show the spelling checker",
+        "expected": 9,
+        "predicted": 9
+      }
+    ]
+  },
+  "synthetic_checkbox_diagnostic": {
+    "parameters": 1251,
+    "samples": 2000,
+    "order": [
+      "empty",
+      "marked",
+      "uncertain"
+    ],
+    "actual_rows_predicted_columns": [
+      [
+        607,
+        0,
+        0
+      ],
+      [
+        0,
+        575,
+        6
+      ],
+      [
+        0,
+        0,
+        812
+      ]
+    ]
+  },
+  "synthetic_widget_crops": {
+    "parameters": 7902,
+    "samples": 1200,
+    "order": [
+      "button",
+      "text_field",
+      "dropdown",
+      "slider",
+      "toggle",
+      "other"
+    ],
+    "actual_rows_predicted_columns": [
+      [
+        200,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        198,
+        0,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        0,
+        194,
+        0,
+        0,
+        6
+      ],
+      [
+        0,
+        0,
+        0,
+        200,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        200,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        0,
+        199
+      ]
+    ]
+  },
+  "qt_widget_panel": {
+    "predicted_steps": [
+      "Predicted order: Language \u2192 Volume\nselect Language \u2022 expected Language = French",
+      "adjust Volume \u2022 expected Volume = 55"
+    ],
+    "composed_steps": [
+      "edit Project title \u2022 expected Project title = Ready",
+      "select Language \u2022 expected Language = French"
+    ],
+    "origins": [
+      [
+        "Project title",
+        "prepare draft"
+      ],
+      [
+        "Language",
+        "prepare team meeting"
+      ]
+    ],
+    "recalled_steps": [
+      "select Language \u2022 expected Language = English",
+      "adjust Volume \u2022 expected Volume = 55.0",
+      "toggle Notifications \u2022 expected Notifications = off"
+    ],
+    "reordered_steps": [
+      "Learned order \u2022 select Language \u2022 expected Language = French",
+      "adjust Volume \u2022 expected Volume = 42"
+    ],
+    "task_steps": [
+      "select Language \u2022 expected Language = English",
+      "adjust Volume \u2022 expected Volume = 60",
+      "toggle Notifications \u2022 expected Notifications = on"
+    ],
+    "action_trials": [
+      {
+        "request": "edit Project title to Atlas",
+        "verdict": "One action sent. Expected value and visual change verified."
+      },
+      {
+        "request": "select Language to French",
+        "verdict": "One action sent. Expected value and visual change verified."
+      },
+      {
+        "request": "adjust Volume to 42",
+        "verdict": "One action sent. Expected value and visual change verified."
+      },
+      {
+        "request": "press Apply expect Project title to Ready",
+        "verdict": "One action sent. Expected value and visual change verified."
+      }
+    ],
+    "switch_trials": [
+      {
+        "on": true,
+        "clicks": 1,
+        "verdict": "One switch action sent. Visual and accessible states verified."
+      },
+      {
+        "on": true,
+        "clicks": 1,
+        "verdict": "Already verified. No action sent."
+      },
+      {
+        "on": false,
+        "clicks": 2,
+        "verdict": "One switch action sent. Visual and accessible states verified."
+      }
+    ],
+    "proposals": [
+      {
+        "read_only": true,
+        "proposed": "press",
+        "label": "Apply",
+        "role": "button",
+        "box": [
+          188,
+          20,
+          120,
+          30
+        ],
+        "visual_score": 0.9999,
+        "ocr_confidence": 96,
+        "label_match": "exact"
+      },
+      {
+        "read_only": true,
+        "proposed": "edit",
+        "label": "Project title",
+        "role": "text_field",
+        "box": [
+          188,
+          74,
+          230,
+          30
+        ],
+        "visual_score": 0.9933,
+        "ocr_confidence": 95,
+        "label_match": "exact"
+      },
+      {
+        "read_only": true,
+        "proposed": "open",
+        "label": "Language",
+        "role": "dropdown",
+        "box": [
+          188,
+          128,
+          165,
+          30
+        ],
+        "visual_score": 0.9976,
+        "ocr_confidence": 97,
+        "label_match": "exact"
+      },
+      {
+        "read_only": true,
+        "proposed": "adjust",
+        "label": "Volume",
+        "role": "slider",
+        "box": [
+          189,
+          190,
+          238,
+          13
+        ],
+        "visual_score": 0.9991,
+        "ocr_confidence": 91,
+        "label_match": "exact"
+      },
+      {
+        "read_only": true,
+        "proposed": "toggle",
+        "label": "Notifications",
+        "role": "toggle",
+        "box": [
+          188,
+          236,
+          52,
+          26
+        ],
+        "visual_score": 0.9999,
+        "ocr_confidence": 96,
+        "label_match": "personal correction"
+      },
+      {
+        "read_only": true,
+        "proposed": "press",
+        "label": "Apply",
+        "role": "button",
+        "box": [
+          376,
+          40,
+          240,
+          60
+        ],
+        "visual_score": 0.9998,
+        "ocr_confidence": 96,
+        "label_match": "exact"
+      },
+      {
+        "read_only": true,
+        "proposed": "edit",
+        "label": "Project title",
+        "role": "text_field",
+        "box": [
+          376,
+          148,
+          460,
+          60
+        ],
+        "visual_score": 0.991,
+        "ocr_confidence": 96,
+        "label_match": "exact"
+      },
+      {
+        "read_only": true,
+        "proposed": "open",
+        "label": "Language",
+        "role": "dropdown",
+        "box": [
+          376,
+          256,
+          330,
+          60
+        ],
+        "visual_score": 0.9457,
+        "ocr_confidence": 96,
+        "label_match": "exact"
+      },
+      {
+        "read_only": true,
+        "proposed": "adjust",
+        "label": "Volume",
+        "role": "slider",
+        "box": [
+          378,
+          380,
+          476,
+          26
+        ],
+        "visual_score": 1.0,
+        "ocr_confidence": 96,
+        "label_match": "exact"
+      },
+      {
+        "read_only": true,
+        "proposed": "toggle",
+        "label": "Notifications",
+        "role": "toggle",
+        "box": [
+          376,
+          472,
+          104,
+          52
+        ],
+        "visual_score": 0.9995,
+        "ocr_confidence": 96,
+        "label_match": "personal correction"
+      }
+    ],
+    "trials": 10,
+    "correct": 10,
+    "wrong": 0,
+    "runs": [
+      {
+        "scale": 1,
+        "found": [
+          {
+            "role": "button",
+            "box": [
+              188,
+              20,
+              120,
+              30
+            ],
+            "score": 0.9999,
+            "expected": "button"
+          },
+          {
+            "role": "text_field",
+            "box": [
+              188,
+              74,
+              230,
+              30
+            ],
+            "score": 0.9933,
+            "expected": "text_field"
+          },
+          {
+            "role": "dropdown",
+            "box": [
+              188,
+              128,
+              165,
+              30
+            ],
+            "score": 0.9976,
+            "expected": "dropdown"
+          },
+          {
+            "role": "slider",
+            "box": [
+              189,
+              190,
+              238,
+              13
+            ],
+            "score": 0.9991,
+            "expected": "slider"
+          },
+          {
+            "role": "toggle",
+            "box": [
+              188,
+              236,
+              52,
+              26
+            ],
+            "score": 0.9999,
+            "expected": "toggle"
+          }
+        ],
+        "skipped": 6
+      },
+      {
+        "scale": 2,
+        "found": [
+          {
+            "role": "button",
+            "box": [
+              376,
+              40,
+              240,
+              60
+            ],
+            "score": 0.9998,
+            "expected": "button"
+          },
+          {
+            "role": "text_field",
+            "box": [
+              376,
+              148,
+              460,
+              60
+            ],
+            "score": 0.991,
+            "expected": "text_field"
+          },
+          {
+            "role": "dropdown",
+            "box": [
+              376,
+              256,
+              330,
+              60
+            ],
+            "score": 0.9457,
+            "expected": "dropdown"
+          },
+          {
+            "role": "slider",
+            "box": [
+              378,
+              380,
+              476,
+              26
+            ],
+            "score": 1.0,
+            "expected": "slider"
+          },
+          {
+            "role": "toggle",
+            "box": [
+              376,
+              472,
+              104,
+              52
+            ],
+            "score": 0.9995,
+            "expected": "toggle"
+          }
+        ],
+        "skipped": 11
+      }
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+pywinauto==0.6.9
+psutil>=5.9,<8
+pywin32>=306
+-r workbench-requirements.txt
+Pillow>=10
