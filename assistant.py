@@ -8,8 +8,9 @@ desktop needs four methods:
     apps() -> names of open apps
     open(app)
     look(app) -> dict(app=real name, title=..., controls=[dict(uid, role, name, value, enabled,
-                 optional options, optional secret)])   raises LookupError if there is no window
-    act(app, control, action, value)
+                 optional options, optional secret)])
+                 raises LookupError if there is no window, TimeoutError if it does not answer
+    act(app, control, action, value)          raises LookupError if nothing was done
 """
 import re
 from time import sleep
@@ -26,13 +27,14 @@ ROLES = {'press': ('button', 'link', 'menu', 'tab', 'item'), 'type': ('text_fiel
 RISKY = re.compile(r"\b(send|delete|remove|erase|discard|don.t save|reset|uninstall|install|buy|purchase|order|pay|"
                    r"payment|check ?out|subscribe|unsubscribe|transfer|post|publish|share|submit|sign out|log out|"
                    r"replace|overwrite|empty|permanently|accept|agree|authori[sz]e|allow|grant|shut ?down|restart|"
-                   r"call|upload|invite|format disk)\b", re.I)
+                   r"call|upload|invite|format disk|clear (all|history|data))\b|\.(exe|msi|bat|cmd|ps1|vbs|reg|lnk)\b", re.I)
 # These only mean something together with the question the window is asking.
 GENERIC = re.compile(r'(ok|okay|yes|continue|next|proceed|confirm|apply|finish|done|go|start|run)', re.I)
 # Terminals and the registry editor are here because typing in them can do anything at all.
 BLOCKED = re.compile(r'1password|bitwarden|keepass|lastpass|dashlane|nordpass|\bkeeper\b|windows ?security|'
                      r'securityhealth|credential|regedit|registry|terminal|powershell|\bpwsh\b|\bcmd\b|'
-                     r'command prompt|\bfinch\b', re.I)
+                     r'command pro(mpt|cessor)|anaconda.*prompt|consolewindowclass|mintty|\bbash\b|\bwsl\b|^run$|'
+                     r'\bfinch\b', re.I)
 
 SYSTEM = """You operate Windows apps for the person at this PC, through Finch.
 
@@ -59,7 +61,8 @@ TOOLS = [
           steps=dict(type='array', items=_text, description='Short plain steps.'),
           result=dict(type='string', description='What will be different when the task is done.')),
     _tool('look', "List an app's visible controls: number, type, name and value.", app=_text),
-    _tool('act', 'Use one control from the latest list. press: buttons, links, menus, tabs, items. '
+    _tool('act', 'Use one control from the latest list. press: buttons, links, menus, tabs, items '
+                 '(the first press selects an item, the next one opens it). '
                  'type: replaces all the text in a field. choose: picks a dropdown option by its exact name. '
                  'switch: value is on or off. slide: value is a number.',
           app=_text, control=dict(type='integer', description='The number shown in the list.'),
@@ -105,6 +108,10 @@ def _line(number, c):
     return text if c.get('enabled', True) else text + ' (disabled)'
 
 
+def _plain(text):
+    return str(text).replace('\r\n', '\n').replace('\r', '\n').rstrip('\n')
+
+
 def _matches(action, value, control):
     """True or False when the result can be read back, None for a press."""
     now = control.get('value')
@@ -115,21 +122,22 @@ def _matches(action, value, control):
             return abs(float(now) - float(value)) < 0.01
         except (TypeError, ValueError):
             return False
-    clean = lambda s: str(s).replace('\r\n', '\n').replace('\r', '\n').rstrip('\n')
-    return clean(now) == clean(value)
+    return _plain(now) == _plain(value)
 
 
 class Session:
     """One task. ask(kind, text) must return True to approve. careful=True asks before every action."""
 
     def __init__(self, desktop, think, ask, report=lambda line: None, careful=True,
-                 stopped=lambda: False, wait=sleep):
+                 stopped=lambda: False, wait=sleep, log=lambda event: None):
         self.desktop, self.think, self.ask, self.report = desktop, think, ask, report
         self.careful, self.stopped, self.wait = careful, stopped, wait
+        self.log = log                  # receives one dict per event, see windows_apps.recorder
         self.allowed = None             # app names in the approved plan
         self.numbers = {}               # (app, uid) -> number shown to Claude, stable for the whole task
         self.seen = {}                  # app -> {number: control} as last shown to Claude
         self.record = []                # (description, True | False | None for could-not-check)
+        self.declined = []              # steps the person said no to
         self.spent, self.failures = 0.0, 0
 
     # Rules
@@ -158,6 +166,8 @@ class Session:
             view = self.desktop.look(app)
         except LookupError:
             raise Refused(f'{app} has no open window.') from None
+        except TimeoutError:
+            raise Failed(f'{app} is not responding.') from None
         if BLOCKED.search(_name(view['app'])) or BLOCKED.search(view['title']):
             raise Refused('Finch never uses that window.')
         controls = {}
@@ -180,6 +190,10 @@ class Session:
                                                     for c in view['controls'] if c['role'] == 'text'])
                 if RISKY.search(words):
                     return 'This window is asking about something that looks hard to undo.'
+        if action == 'type':
+            old = _plain(control.get('value') or '').strip()
+            if old and old not in _plain(value) and (control['role'] == 'document' or '\n' in old):
+                return 'This replaces the text that is already there.'
         return 'Claude marked this as hard to undo.' if flagged else ''
 
     # Tools
@@ -216,7 +230,7 @@ class Session:
         except Exception as e:
             raise Failed(f'Could not open {app}: {e}') from e
         self.failures = 0
-        self.record.append((f'Opened {app}', True))
+        self._note(f'Open {app}', True)
         return 'Opened. Use look to see it.'
 
     def act(self, app, control, action, value, hard_to_undo):
@@ -230,8 +244,8 @@ class Session:
             raise Refused('Use on or off.')
         if action == 'choose' and shown.get('options') and value not in shown['options']:
             raise Refused('That option is not in the list.')
-        what = {'press': f'Press "{shown["name"]}"', 'type': f'Type into "{shown["name"]}":\n{_short(value, 500)}\n'}.get(
-            action, f'Set "{shown["name"]}" to {value}') + f' in {app}'
+        what = {'press': f'Press "{shown["name"]}" in {app}', 'type': f'Type into "{shown["name"]}" in {app}: {_short(value, 500)}'
+                }.get(action, f'Set "{shown["name"]}" to {value} in {app}')
 
         def current():
             view, controls = self._view(name)
@@ -243,9 +257,14 @@ class Session:
         view, before, target, risk = current()
         if _matches(action, value, target):
             return 'Already set. Nothing to do.'
+        self.log(dict(event='step', app=name, title=view['title'], action=action, control=control, value=value, risk=risk,
+                      controls=[dict(number=n, role=c['role'], name=c['name'], value=c.get('value'),
+                                     enabled=c.get('enabled', True)) for n, c in before.items()]))
         if risk or self.careful:
             if not self._approve('risky' if risk else 'action', what + ('\n\n' + risk if risk else '')):
+                self.declined.append(what)
                 self.report('You said no: ' + what)
+                self.log(dict(event='result', outcome='declined'))
                 raise Refused('The person said no. Do not try another way to do this.')
             title = view['title']
             view, before, target, again = current()     # the window may have changed while they decided
@@ -256,10 +275,17 @@ class Session:
         self._count()
         try:
             self.desktop.act(name, target, action, value)
+        except LookupError as e:
+            raise Refused(f'Nothing was done: {e}') from e
         except Exception as e:
-            self.record.append((what, False))
+            self._note(what, False)
             raise Failed(f'It may or may not have happened: {e}. Use look before anything else.') from e
         return self._check(name, control, action, value, what, view['title'], before)
+
+    def _note(self, what, ok):
+        self.record.append((what, ok))
+        self.report(('Done: ' if ok else 'Could not confirm: ') + what)
+        self.log(dict(event='result', outcome='worked' if ok else 'unknown' if ok is None else 'failed'))
 
     def _count(self):
         if len(self.record) >= MAX_ACTIONS:
@@ -271,10 +297,13 @@ class Session:
             self.wait(delay)
             try:
                 view, after = self._view(name)
+            except Failed:              # still open but stuck, so nobody knows what happened
+                self._note(what, None)
+                raise
             except Refused:
                 self.seen.pop(name, None)
                 self.failures = 0
-                self.record.append((what, None if action != 'press' else True))
+                self._note(what, True if action == 'press' else None)
                 return 'Done. The window has closed.'
             good = _matches(action, value, after[number]) if number in after else None
             changes = [f'gone: {n}' for n in before if n not in after]
@@ -285,8 +314,7 @@ class Session:
             if good or (good is None and changes):
                 break
         self.seen[name] = after
-        self.record.append((what, True if good is None and changes else good))
-        self.report(('Done: ' if self.record[-1][1] else 'Could not confirm: ') + what)
+        self._note(what, True if good is None and changes else good)
         listed = '\n'.join(changes[:MAX_CONTROLS])
         if len(changes) > MAX_CONTROLS:
             listed += f'\n[{len(changes) - MAX_CONTROLS} more changes, use look]'
@@ -300,16 +328,21 @@ class Session:
     def run(self, task):
         """Carry out one task and return (finished, message for the person)."""
         open_apps = sorted({a for a in self.desktop.apps() if not BLOCKED.search(_name(a))})
+        self.log(dict(event='start', task=task))
         messages = [dict(role='user', content=f'{task}\n\nOpen apps: {", ".join(open_apps) or "none"}')]
         try:
             finished, text = self._loop(messages)
         except Stop as e:
             finished, text = False, str(e)
+        if self.declined:           # Claude's own report cannot turn a refused step into a finished task
+            finished = False
+            text += '\n\nNot done, because you said no:\n' + '\n'.join('- ' + w for w in self.declined)
         unsure = [what for what, ok in self.record if not ok]
         if unsure:
             text += '\n\nFinch could not confirm:\n' + '\n'.join('- ' + w for w in unsure)
         if not finished and any(ok is not False for _, ok in self.record):
             text += '\n\nSteps already done were not reversed.'
+        self.log(dict(event='end', finished=finished, report=text, dollars=round(self.spent, 4)))
         return finished, text
 
     def _loop(self, messages):

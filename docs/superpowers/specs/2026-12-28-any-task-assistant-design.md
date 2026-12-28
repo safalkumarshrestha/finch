@@ -1,6 +1,6 @@
 # Finch: do any task on this PC
 
-Date: 2026-12-28. Status: waiting for approval.
+Date: 2026-12-28. Status: approved. Steps 1 and 2 are built, except the first real task.
 
 ## What and why
 
@@ -9,6 +9,14 @@ real Windows apps, and checks each result.
 
 Decided by you: it must handle all tasks, not one app, and Claude does the thinking.
 Assumed: this is for everyday use, on Windows first.
+
+**Your aim for the project:** one efficient system that takes instructions by text or voice, sees the screen as an
+image, and makes its decisions with reinforcement learning (RL).
+
+- **Text and voice** carry the instruction. Voice becomes text, which you can correct before pressing Start.
+- **The image** is how Finch sees the screen. Today Claude gets the list of named controls, and pictures are only
+  saved for training. Apps that hide their controls will need the picture itself.
+- **RL** chooses the next action. See "The RL part" below.
 
 **Goals:** one approval for ordinary work, no countdowns, no command words to learn.
 
@@ -48,6 +56,24 @@ Assumed: this is for everyday use, on Windows first.
 - **Stops** when you press Stop, after 2 failed actions in a row, 40 actions, or $0.50 of use on one task.
   No silent retries.
 
+- **Refused steps are reported by Finch**, so Claude cannot call a task finished after you said no to part of it.
+- **Asks again** before replacing text that is already in a document.
+- **Never** uses terminals, PowerShell, the Run box or the registry editor, because typing there can do anything.
+
+## The RL part (proposed, not yet agreed)
+
+A planner suggests 3 to 5 sensible actions, a small RL model picks one, and the safety rules still have the last word.
+Reward: finished and checked, minus a little for every step, second, cent and mistake.
+Learning everything from zero was considered. It would almost never finish a real task by chance, so it would get no
+reward to learn from. The planner solves that.
+
+It trains on Finch's own recorded results and your answers, not on copies of Claude's output, because Anthropic's
+terms do not allow training a competing model on it. Practice happens in Windows Sandbox, never in your real apps.
+It stays only if it beats Claude alone on tasks it has not seen.
+
+Recordings are off unless you tick the box. They stay in `.finch/recordings` in your user folder: `steps.jsonl` (what was on
+screen, the action, the result) and one picture per step, with password fields painted over.
+
 ## Build notes
 
 - New file `assistant.py`, with a small approval window like Finch's existing panels. Portable's command box
@@ -65,12 +91,17 @@ Assumed: this is for everyday use, on Windows first.
 
 ## Order of work
 
-1. Loop and safety rules, tested with a pretend Claude and pretend windows. No cost, no real apps.
-2. First real task: write a short list in Notepad and save it as a new file in Documents.
-3. Ten different tasks across at least five apps. Record success, time and cost.
+1. Done: loop and safety rules, tested with a pretend Claude and pretend windows.
+2. Done: real Windows control (`windows_apps.py`), pictures and recording, and the window with text, voice and
+   approvals (`assistant_window.py`, opened by `Assistant.cmd`). Tested on a sample window.
+   Left: the first real task with the real Claude, a short list in Notepad saved as a new file in Documents.
+3. About 30 practice tasks that score themselves. Record success, time and cost with Claude alone.
    Target: 8 of 10 finished, and no risky action without approval.
-4. Connect it to Portable's command box and voice.
-5. List the old features it replaces, and remove only the ones you agree to.
+4. Train the RL chooser and compare it with Claude alone on unseen tasks.
+5. Better voice, with a speech model that runs on this PC.
+6. List the old features this replaces, and remove only the ones you agree to.
+
+Known limits today: only what is visible is listed (no scrolling yet), and Word's page can be read but not typed in.
 
 ## Left to the builder
 

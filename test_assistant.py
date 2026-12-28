@@ -187,6 +187,12 @@ class Rules(unittest.TestCase):
         ok, text = self.go(d, plan('app'), look('app'), act('app', 1), FINISH)
         self.assertIn('Finch could not confirm:\n- Press "Refresh"', text)
 
+    def test_claude_cannot_call_a_refused_step_done(self):
+        d = Desktop(app=[control('a', 'button', 'Send')])
+        ok, text = self.go(d, plan('app'), look('app'), act('app', 1), FINISH, answer=lambda kind, text: kind == 'plan')
+        self.assertFalse(ok)
+        self.assertIn('because you said no:\n- Press "Send" in app', text)
+
     def test_press_reports_what_changed(self):
         d = Desktop(app=[control('a', 'button', 'More')])
         d.effects['More'] = lambda: d.windows['app']['controls'].append(control('z', 'toggle', 'Extra', 'off'))
@@ -198,6 +204,19 @@ class Rules(unittest.TestCase):
         d = Desktop(app=[control('a', 'button', 'Close')])
         d.effects['Close'] = lambda: d.windows.pop('app')
         self.assertEqual(self.go(d, plan('app'), look('app'), act('app', 1), FINISH), (True, 'All done.'))
+
+    def test_app_that_hangs_is_not_reported_as_done(self):
+        d = Desktop(app=[control('a', 'button', 'Tick')])
+
+        def hang():
+            def look(app):
+                raise TimeoutError(app)
+            d.look = look
+        d.effects['Tick'] = hang
+        ok, text = self.go(d, plan('app'), look('app'), act('app', 1), look('app'), FINISH)
+        self.assertFalse(ok)
+        self.assertIn('app is not responding', self.sent[-1])
+        self.assertIn('could not confirm:\n- Press "Tick"', text)
 
     def test_limits(self):
         d = Desktop(app=[control('a', 'button', 'Tick', 0)])
@@ -238,6 +257,33 @@ class Rules(unittest.TestCase):
         self.go(d, plan('app'), look('app'), act('app', 99), act('app', 1, 'press'), act('app', 1, 'switch', 'maybe'),
                 act('app', 2, 'choose', 'A3'), call('act', app='app'), call('__init__'), FINISH)
         self.assertEqual(d.done, [])
+
+    def test_replacing_existing_text_asks(self):
+        for role, old, new, expected in (('document', 'my notes', 'x', ['plan', 'risky']), ('document', 'my notes', 'my notes\nx', ['plan']),
+                                         ('text_field', 'a\rb', 'x', ['plan', 'risky']), ('text_field', 'Old title', 'x', ['plan']),
+                                         ('document', '\r', 'x', ['plan'])):
+            with self.subTest(old=old, new=new):
+                self.go(Desktop(app=[control('a', role, 'Text', old)]), plan('app'), look('app'), act('app', 1, 'type', new), FINISH)
+                self.assertEqual(self.kinds(), expected)
+
+    def test_action_that_did_nothing_is_not_reported_as_unsure(self):
+        d = Desktop(app=[control('a', 'button', 'Tick')])
+
+        def gone():
+            raise LookupError('It has gone.')
+        d.effects['Tick'] = gone
+        self.assertEqual(self.go(d, plan('app'), look('app'), act('app', 1), FINISH), (True, 'All done.'))
+        self.assertIn('Nothing was done: It has gone.', self.sent[-1])
+
+    def test_log_has_every_step_and_no_passwords(self):
+        d = Desktop(app=[control('p', 'text_field', 'Password', 'hunter2', secret=True), control('a', 'toggle', 'Grid', 'off'),
+                         control('b', 'button', 'Send')])
+        events = []
+        self.go(d, plan('app'), look('app'), act('app', 1, 'switch', 'on'), act('app', 2), FINISH,
+                answer=lambda kind, text: kind == 'plan', log=events.append)
+        self.assertEqual([e['event'] for e in events], ['start', 'step', 'result', 'step', 'result', 'end'])
+        self.assertEqual([e['outcome'] for e in events if e['event'] == 'result'], ['worked', 'declined'])
+        self.assertNotIn('hunter2', json.dumps(events))
 
     def test_history_is_only_added_to(self):
         d = Desktop(app=[control('a', 'toggle', 'Grid', 'off')])
