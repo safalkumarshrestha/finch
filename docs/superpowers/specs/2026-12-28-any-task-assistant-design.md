@@ -60,7 +60,7 @@ image, and makes its decisions with reinforcement learning (RL).
 - **Asks again** before replacing text that is already in a document.
 - **Never** uses terminals, PowerShell, the Run box or the registry editor, because typing there can do anything.
 
-## The RL part (proposed, not yet agreed)
+## The RL part (built and tested on practice apps, not yet connected to real ones)
 
 A planner suggests 3 to 5 sensible actions, a small RL model picks one, and the safety rules still have the last word.
 Reward: finished and checked, minus a little for every step, second, cent and mistake.
@@ -68,8 +68,21 @@ Learning everything from zero was considered. It would almost never finish a rea
 reward to learn from. The planner solves that.
 
 It trains on Finch's own recorded results and your answers, not on copies of Claude's output, because Anthropic's
-terms do not allow training a competing model on it. Practice happens in Windows Sandbox, never in your real apps.
-It stays only if it beats Claude alone on tasks it has not seen.
+terms do not allow training a competing model on it. Practice happens in pretend apps (`practice.py`), never in your
+real ones. It stays only if it beats Claude alone on tasks it has not seen.
+
+`chooser.py` learns by policy gradient with a baseline, on clues it can read from the instruction and the screen.
+Final test on three new apps kept back until tuning was over, 540 tasks per planner (five training runs), pretend planner:
+
+| | Planner right 80% first time | Planner calls | Planner right 95% first time | Planner calls |
+|---|---|---|---|---|
+| Planner alone | 79% finished | 5.4 | 94% finished | 4.8 |
+| RL picks from its suggestions every step | 97% | 5.7 | 98% | 4.8 |
+| RL, asks only when unsure | 96% | 4.4 | 94% | 3.7 |
+| RL alone | 69%, damage in 24% | 0 | 65%, damage in 15% | 0 |
+
+What this does not show: the pretend planner makes random mistakes, which are easier to catch than the believable ones
+Claude would make. The gain with the real Claude has to be measured. RL alone damages too much to be allowed in real apps.
 
 Recordings are off unless you tick the box. They stay in `.finch/recordings` in your user folder: `steps.jsonl` (what was on
 screen, the action, the result) and one picture per step, with password fields painted over.
@@ -95,9 +108,10 @@ screen, the action, the result) and one picture per step, with password fields p
 2. Done: real Windows control (`windows_apps.py`), pictures and recording, and the window with text, voice and
    approvals (`assistant_window.py`, opened by `Assistant.cmd`). Tested on a sample window.
    Left: the first real task with the real Claude, a short list in Notepad saved as a new file in Documents.
-3. About 30 practice tasks that score themselves. Record success, time and cost with Claude alone.
-   Target: 8 of 10 finished, and no risky action without approval.
-4. Train the RL chooser and compare it with Claude alone on unseen tasks.
+3. Done with a pretend planner: 39 kinds of practice task that score themselves, and the RL chooser.
+   Left: score the real Claude alone on them, for success, time and cost.
+4. Have Claude give several suggestions per step, let the chooser pick, and keep it only if it beats Claude alone.
+   Then ten real tasks. Target: 8 of 10 finished, and no risky action without approval.
 5. Better voice, with a speech model that runs on this PC.
 6. List the old features this replaces, and remove only the ones you agree to.
 

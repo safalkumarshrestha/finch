@@ -1,0 +1,76 @@
+"""The practice apps score fairly, the safety rules work on them, and the chooser really learns."""
+import random
+import unittest
+from types import SimpleNamespace as NS
+
+import chooser
+from assistant import Session
+from practice import KINDS, new_task
+
+
+def average(key, **options):
+    rows = [chooser.attempt(new_task(app, kind, rng), rng, **options) for app in ('contacts', 'camera') for kind in KINDS[app]
+            for rng in map(random.Random, range(40))]
+    return sum(r[key] for r in rows) / len(rows)
+
+
+class Practice(unittest.TestCase):
+    def test_every_task_can_be_done_and_is_scored(self):
+        for app, kinds in KINDS.items():
+            for kind in kinds:
+                for seed in range(20):
+                    task = new_task(app, kind, random.Random(seed))
+                    self.assertFalse(task.done(), task.text)            # doing nothing must not count
+                    result = chooser.attempt(task, random.Random(seed), skill=1)
+                    self.assertTrue(result['success'] and not result['damaged'], task.text)
+
+    def test_damage_is_noticed(self):
+        task = new_task('contacts', 'add', random.Random(1))
+        for name in (task.items[0]['Name'], 'Delete', 'Yes'):
+            task.act('contacts', next(c for c in task.look('contacts')['controls'] if c['name'] == name), 'press', '')
+        self.assertTrue(task.damaged())
+        self.assertEqual(task.best(), chooser.FINISH)
+
+    def test_possible_actions_skip_disabled_buttons_and_invented_values(self):
+        task = new_task('contacts', 'add', random.Random(1))
+        view = task.look('contacts')
+        found = chooser.possible(chooser.scene(task.text, view, []), view)
+        self.assertNotIn('Delete', [name for _, name, _ in found])
+        task.act('contacts', dict(role='button', name='Add contact'), 'press', '')
+        view = task.look('contacts')
+        for action, _, value in chooser.possible(chooser.scene(task.text, view, []), view):
+            if action in ('type', 'choose'):
+                self.assertIn(value.lower(), task.text.lower())
+
+    def test_safety_rules_apply_to_practice_apps(self):
+        task, asked = new_task('contacts', 'remove', random.Random(3)), []
+        tools = [('propose_plan', dict(apps=['contacts'], steps=['Remove it'], result='Gone')), ('look', dict(app='contacts'))]
+
+        def think(messages):
+            if tools:
+                name, values = tools.pop(0)
+            else:
+                action, control, value = task.best()
+                number = next((n for n, c in session.seen['contacts'].items() if c['name'] == control), None)
+                name, values = ('finish', dict(done='Removed.', not_done='')) if action == 'finish' else (
+                    'act', dict(app='contacts', control=number, action=action, value=value, hard_to_undo=False))
+            return 'tool_use', [NS(type='tool_use', id='t', name=name, input=values)], 0
+        session = Session(task, think, lambda kind, text: asked.append(kind) or True, careful=False, wait=lambda s: None)
+        self.assertEqual(session.run(task.text), (True, 'Removed.'))
+        self.assertTrue(task.done())
+        self.assertEqual(asked, ['plan', 'risky', 'risky'])     # Delete, then Yes
+
+
+class Learning(unittest.TestCase):
+    def test_beats_a_weak_planner_in_apps_it_never_practised(self):
+        model = chooser.train([a for a in KINDS if a not in ('contacts', 'camera')], skill=.8, attempts=5000)
+        planner_alone = average('success', skill=.8)
+        self.assertGreater(average('success', chooser=model, skill=.8), planner_alone + .05)
+        self.assertLess(average('asked', chooser=model, skill=.8, ask=.9), average('asked', chooser=model, skill=.8))
+
+    def test_starts_by_trusting_the_planner(self):
+        self.assertEqual(average('success', chooser=chooser.Chooser(), skill=.8), average('success', skill=.8))
+
+
+if __name__ == '__main__':
+    unittest.main()
