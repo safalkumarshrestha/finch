@@ -3,3 +3,4 @@ psutil>=5.9,<8
 pywin32>=306
 -r workbench-requirements.txt
 Pillow>=10
+anthropic>=2.25,<3
