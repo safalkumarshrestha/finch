@@ -50,18 +50,21 @@ class Handler(BaseHTTPRequestHandler):
         if name=='session' and self.local():return self.reply(json.dumps(dict(token=self.server.token,ocr=bool(vision.engine()))).encode(),'application/json')
         self.send_error(404)
     def do_POST(self):
-        if not (self.local() and self.path in ('/launch','/ocr') and self.headers.get('Origin')=='http://'+self.server.host
-                and self.headers.get('X-Finch')==self.server.token):
-            return self.send_error(403)
+        allowed=(self.local() and self.path in ('/launch','/ocr') and self.headers.get('Origin')=='http://'+self.server.host
+                and self.headers.get('X-Finch')==self.server.token)
+        try:n=int(self.headers.get('Content-Length','0'))
+        except ValueError:n=0
+        # Read before replying: Windows resets the connection if a sent body is left unread.
+        body=self.rfile.read(n) if 0<n<=(12000000 if allowed and self.path=='/ocr' else 4096) else b''
+        if not allowed:return self.send_error(403)
         try:
-            n=int(self.headers.get('Content-Length','0'))
+            if not body:raise ValueError
             if self.path=='/ocr':
                 w,h=int(self.headers['X-Width']),int(self.headers['X-Height'])
-                if not 0<n<=12000000 or n!=3*w*h:raise ValueError
-                result=vision.recognize(self.rfile.read(n),w,h)
+                if n!=3*w*h:raise ValueError
+                result=vision.recognize(body,w,h)
                 return self.reply(json.dumps(result).encode(),'application/json')
-            if self.path!='/launch' or not 0<n<=4096: raise ValueError
-            item=json.loads(self.rfile.read(n))
+            item=json.loads(body)
             if 'request' in item:launch(item['action'],item['request'])
             else:launch(item['action'])
         except RuntimeError as e:return self.send_error(503,str(e))

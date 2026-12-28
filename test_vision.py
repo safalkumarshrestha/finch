@@ -227,7 +227,8 @@ class DiscoveryTests(unittest.TestCase):
         for s in self.steps:run.apply(Mock(source=src,step=s),True)
         self.assertIsNone(run.suggest(self.h,'Editor',{}))
         self.assertIsNone(run.suggest(self.h,'Editor',{}))
-        with self.h.connect() as db:self.assertEqual(db.execute('SELECT count FROM patterns').fetchone(),(1,))
+        from contextlib import closing
+        with closing(self.h.connect()) as db:self.assertEqual(db.execute('SELECT count FROM patterns').fetchone(),(1,))
     def test_different_source(self):
         from unittest.mock import Mock
         run=vision.VerifiedFormRun(self.steps)

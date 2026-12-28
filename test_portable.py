@@ -10,7 +10,7 @@ class Bridge(unittest.TestCase):
         self.addCleanup(self.s.shutdown)
     def request(self,path,post=False,token='',action='files'):
         c=http.client.HTTPConnection('127.0.0.1',self.s.server_port,timeout=4)
-        c.request('POST' if post else 'GET',path,json.dumps(dict(action=action)),{'Origin':'http://'+self.s.host,'X-Finch':token})
+        c.request('POST' if post else 'GET',path,json.dumps(dict(action=action)) if post else None,{'Origin':'http://'+self.s.host,'X-Finch':token})
         r=c.getresponse();data=r.read();c.close()
         return r.status,data
     def test_ocr_access(self):
