@@ -1,0 +1,5386 @@
+{
+"train": [
+{
+"address": "https://en.wikipedia.org/wiki/Himalayas",
+"controls": [
+{
+"role": "button",
+"name": "Main menu"
+},
+{
+"role": "link",
+"name": "Wikipedia The Free Encyclopedia"
+},
+{
+"role": "text_field",
+"name": "Search Wikipedia"
+},
+{
+"role": "button",
+"name": "Search"
+},
+{
+"role": "link",
+"name": "Donate"
+},
+{
+"role": "link",
+"name": "Create account"
+},
+{
+"role": "link",
+"name": "Log in"
+},
+{
+"role": "button",
+"name": "Hide Contents"
+},
+{
+"role": "link",
+"name": "(Top)"
+},
+{
+"role": "link",
+"name": "Etymology"
+},
+{
+"role": "link",
+"name": "Geography and key features"
+},
+{
+"role": "link",
+"name": "Geology"
+},
+{
+"role": "link",
+"name": "Hydrology"
+},
+{
+"role": "button",
+"name": "Toggle Hydrology subsection"
+},
+{
+"role": "link",
+"name": "Glaciers"
+},
+{
+"role": "link",
+"name": "Lakes"
+},
+{
+"role": "link",
+"name": "Climate"
+},
+{
+"role": "button",
+"name": "Toggle Climate subsection"
+},
+{
+"role": "link",
+"name": "Temperature"
+},
+{
+"role": "link",
+"name": "Precipitation"
+},
+{
+"role": "link",
+"name": "Winds"
+},
+{
+"role": "link",
+"name": "Ecology"
+},
+{
+"role": "link",
+"name": "Religions"
+},
+{
+"role": "link",
+"name": "Resources"
+},
+{
+"role": "link",
+"name": "See also"
+},
+{
+"role": "link",
+"name": "Notes"
+},
+{
+"role": "link",
+"name": "References"
+},
+{
+"role": "link",
+"name": "Sources"
+},
+{
+"role": "button",
+"name": "Toggle Sources subsection"
+},
+{
+"role": "link",
+"name": "General"
+},
+{
+"role": "link",
+"name": "Geography"
+},
+{
+"role": "link",
+"name": "Geology"
+},
+{
+"role": "link",
+"name": "Climate"
+},
+{
+"role": "link",
+"name": "Ecology"
+},
+{
+"role": "button",
+"name": "192 languages"
+},
+{
+"role": "link",
+"name": "Article"
+},
+{
+"role": "link",
+"name": "Talk"
+},
+{
+"role": "link",
+"name": "Read"
+},
+{
+"role": "link",
+"name": "Edit"
+},
+{
+"role": "link",
+"name": "View history"
+},
+{
+"role": "link",
+"name": "Save"
+},
+{
+"role": "button",
+"name": "Tools"
+},
+{
+"role": "button",
+"name": "Hide Appearance"
+},
+{
+"role": "link",
+"name": "Coordinates"
+},
+{
+"role": "link",
+"name": "27°59′N 86°55′E"
+},
+{
+"role": "link",
+"name": "Himalaya (disambiguation)"
+},
+{
+"role": "link",
+"name": "To get missing image descriptions, open the context menu."
+},
+{
+"role": "link",
+"name": "Hindu Kush"
+},
+{
+"role": "link",
+"name": "Karakorams"
+},
+{
+"role": "link",
+"name": "eight-thousanders"
+},
+{
+"role": "link",
+"name": "Indo-Gangetic Plain"
+},
+{
+"role": "link",
+"name": "Tibetan Plateau"
+},
+{
+"role": "link",
+"name": "Tarim Basin"
+},
+{
+"role": "link",
+"name": "Indus"
+},
+{
+"role": "link",
+"name": "Ganges"
+},
+{
+"role": "link",
+"name": "Yarlung Tsangpo"
+},
+{
+"role": "link",
+"name": "Brahmaputra"
+},
+{
+"role": "link",
+"name": "Mount Everest"
+},
+{
+"role": "link",
+"name": "Elevation"
+},
+{
+"role": "link",
+"name": "27°59′N 86°55′E"
+},
+{
+"role": "link",
+"name": "[b]"
+},
+{
+"role": "link",
+"name": "[c]"
+},
+{
+"role": "link",
+"name": "mountain range"
+},
+{
+"role": "link",
+"name": "Asia"
+},
+{
+"role": "link",
+"name": "plains"
+},
+{
+"role": "link",
+"name": "Indian subcontinent"
+},
+{
+"role": "link",
+"name": "Tibetan Plateau"
+},
+{
+"role": "link",
+"name": "highest peaks on Earth"
+},
+{
+"role": "link",
+"name": "Mount Everest"
+},
+{
+"role": "link",
+"name": "elevations"
+},
+{
+"role": "link",
+"name": "five countries"
+},
+{
+"role": "link",
+"name": "Nepal"
+},
+{
+"role": "link",
+"name": "India"
+},
+{
+"role": "link",
+"name": "China"
+},
+{
+"role": "link",
+"name": "Bhutan"
+},
+{
+"role": "link",
+"name": "Pakistan"
+},
+{
+"role": "link",
+"name": "Kashmir"
+},
+{
+"role": "link",
+"name": "[4]"
+},
+{
+"role": "link",
+"name": "Karakoram"
+},
+{
+"role": "link",
+"name": "Hindu Kush"
+},
+{
+"role": "link",
+"name": "Tibetan Plateau"
+},
+{
+"role": "link",
+"name": "Indo-Gangetic Plain"
+},
+{
+"role": "link",
+"name": "Indus"
+},
+{
+"role": "button",
+"name": "Search tabs"
+},
+{
+"role": "tab",
+"name": "about:blank"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Himalayas - Wikipedia"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "button",
+"name": "New Tab"
+}
+]
+},
+{
+"address": "https://www.python.org/",
+"controls": [
+{
+"role": "link",
+"name": "Python"
+},
+{
+"role": "link",
+"name": "PSF"
+},
+{
+"role": "link",
+"name": "Docs"
+},
+{
+"role": "link",
+"name": "PyPI"
+},
+{
+"role": "link",
+"name": "Jobs"
+},
+{
+"role": "link",
+"name": "Community"
+},
+{
+"role": "link",
+"name": "python™"
+},
+{
+"role": "link",
+"name": "Donate"
+},
+{
+"role": "text_field",
+"name": "Search This Site"
+},
+{
+"role": "button",
+"name": "GO"
+},
+{
+"role": "link",
+"name": "Socialize"
+},
+{
+"role": "link",
+"name": "About"
+},
+{
+"role": "link",
+"name": "Downloads"
+},
+{
+"role": "link",
+"name": "Documentation"
+},
+{
+"role": "link",
+"name": "Community"
+},
+{
+"role": "link",
+"name": "Success Stories"
+},
+{
+"role": "link",
+"name": "News"
+},
+{
+"role": "link",
+"name": "Events"
+},
+{
+"role": "link",
+"name": ">_ Launch Interactive Shell"
+},
+{
+"role": "link",
+"name": "More about defining functions"
+},
+{
+"role": "link",
+"name": ">>>Learn More"
+},
+{
+"role": "link",
+"name": "Python 3.15.3"
+},
+{
+"role": "button",
+"name": "Minimize"
+},
+{
+"role": "link",
+"name": "DONATE TODAY (GREAT CHOICE!) (OPENS IN A NEW TAB)"
+},
+{
+"role": "button",
+"name": "Dismiss for 7 days"
+},
+{
+"role": "button",
+"name": "I already donated, hide this"
+},
+{
+"role": "button",
+"name": "Search tabs"
+},
+{
+"role": "tab",
+"name": "about:blank"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Himalayas - Wikipedia"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Welcome to Python.org"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "button",
+"name": "New Tab"
+}
+]
+},
+{
+"address": "https://docs.python.org/3/library/index.html",
+"controls": [
+{
+"role": "link",
+"name": "index"
+},
+{
+"role": "link",
+"name": "modules"
+},
+{
+"role": "link",
+"name": "next"
+},
+{
+"role": "link",
+"name": "previous"
+},
+{
+"role": "link",
+"name": "Python"
+},
+{
+"role": "link",
+"name": "3.15.3 documentation"
+},
+{
+"role": "link",
+"name": "The Python standard library"
+},
+{
+"role": "text_field",
+"name": "Quick search"
+},
+{
+"role": "button",
+"name": "Go"
+},
+{
+"role": "link",
+"name": "The Python Language Reference"
+},
+{
+"role": "link",
+"name": "Python built-ins reference"
+},
+{
+"role": "link",
+"name": "Python Package Index"
+},
+{
+"role": "link",
+"name": "Introduction"
+},
+{
+"role": "link",
+"name": "Notes on availability"
+},
+{
+"role": "link",
+"name": "Text Processing Services"
+},
+{
+"role": "link",
+"name": "string — Common string operations"
+},
+{
+"role": "link",
+"name": "string.templatelib — Support for template string literals"
+},
+{
+"role": "link",
+"name": "Time complexity of operations on built-in types"
+},
+{
+"role": "link",
+"name": "Introduction"
+},
+{
+"role": "link",
+"name": "Report a bug"
+},
+{
+"role": "link",
+"name": "Improve this page"
+},
+{
+"role": "link",
+"name": "Show source"
+},
+{
+"role": "button",
+"name": "Search tabs"
+},
+{
+"role": "tab",
+"name": "about:blank"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Himalayas - Wikipedia"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Welcome to Python.org"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "The Python standard library — Python 3.15.3 documentation"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "button",
+"name": "New Tab"
+}
+]
+},
+{
+"address": "https://news.ycombinator.com/",
+"controls": [
+{
+"role": "link",
+"name": "To get missing image descriptions, open the context menu."
+},
+{
+"role": "link",
+"name": "Hacker News"
+},
+{
+"role": "link",
+"name": "new"
+},
+{
+"role": "link",
+"name": "past"
+},
+{
+"role": "link",
+"name": "comments"
+},
+{
+"role": "link",
+"name": "ask"
+},
+{
+"role": "link",
+"name": "show"
+},
+{
+"role": "link",
+"name": "jobs"
+},
+{
+"role": "link",
+"name": "submit"
+},
+{
+"role": "link",
+"name": "login"
+},
+{
+"role": "link",
+"name": "Claymation with Three.js"
+},
+{
+"role": "link",
+"name": "github.com/fournarin"
+},
+{
+"role": "link",
+"name": "_doctor_love"
+},
+{
+"role": "link",
+"name": "9 hours ago"
+},
+{
+"role": "link",
+"name": "104 comments"
+},
+{
+"role": "link",
+"name": "What will enter the public domain in 2027?"
+},
+{
+"role": "link",
+"name": "publicdomainreview.org"
+},
+{
+"role": "link",
+"name": "ChrisArchitect"
+},
+{
+"role": "link",
+"name": "6 hours ago"
+},
+{
+"role": "link",
+"name": "97 comments"
+},
+{
+"role": "link",
+"name": "Time to DeClaude"
+},
+{
+"role": "link",
+"name": "de-claude.net"
+},
+{
+"role": "link",
+"name": "hdjY28"
+},
+{
+"role": "link",
+"name": "5 hours ago"
+},
+{
+"role": "link",
+"name": "283 comments"
+},
+{
+"role": "link",
+"name": "Major breach of Ansible's official registry"
+},
+{
+"role": "link",
+"name": "lava.security"
+},
+{
+"role": "link",
+"name": "geerlingguy"
+},
+{
+"role": "link",
+"name": "9 hours ago"
+},
+{
+"role": "link",
+"name": "100 comments"
+},
+{
+"role": "link",
+"name": "The recovery of the Morris Worm's original source code, after 38 years"
+},
+{
+"role": "link",
+"name": "stratosphereips.org"
+},
+{
+"role": "link",
+"name": "WaluigiBSOD"
+},
+{
+"role": "link",
+"name": "4 hours ago"
+},
+{
+"role": "link",
+"name": "19 comments"
+},
+{
+"role": "link",
+"name": "Removing a fraud prevention test from Claude"
+},
+{
+"role": "link",
+"name": "claude.com"
+},
+{
+"role": "link",
+"name": "matthieu_bl"
+},
+{
+"role": "link",
+"name": "1 hour ago"
+},
+{
+"role": "link",
+"name": "46 comments"
+},
+{
+"role": "link",
+"name": "The Mind of a DeepSeek Engineer"
+},
+{
+"role": "link",
+"name": "fredgao.com"
+},
+{
+"role": "link",
+"name": "airhangerf15"
+},
+{
+"role": "link",
+"name": "6 hours ago"
+},
+{
+"role": "link",
+"name": "171 comments"
+},
+{
+"role": "link",
+"name": "Check if Claude Desktop's hidden device check ran on your computer"
+},
+{
+"role": "link",
+"name": "github.com/layoutxml"
+},
+{
+"role": "link",
+"name": "prototo3"
+},
+{
+"role": "link",
+"name": "5 hours ago"
+},
+{
+"role": "link",
+"name": "251 comments"
+},
+{
+"role": "link",
+"name": "Lockfree Programming: A Mental Model"
+},
+{
+"role": "link",
+"name": "xorvoid.com"
+},
+{
+"role": "link",
+"name": "ibobev"
+},
+{
+"role": "link",
+"name": "3 hours ago"
+},
+{
+"role": "link",
+"name": "11 comments"
+},
+{
+"role": "link",
+"name": "Linux man-pages are no longer maintained due to lack of funding"
+},
+{
+"role": "link",
+"name": "lwn.net"
+},
+{
+"role": "link",
+"name": "LawnGnome"
+},
+{
+"role": "link",
+"name": "6 hours ago"
+},
+{
+"role": "link",
+"name": "313 comments"
+},
+{
+"role": "link",
+"name": "Humane"
+},
+{
+"role": "link",
+"name": "yanirnulman.com"
+},
+{
+"role": "link",
+"name": "jxmorris12"
+},
+{
+"role": "link",
+"name": "1 hour ago"
+},
+{
+"role": "link",
+"name": "1 comment"
+},
+{
+"role": "link",
+"name": "Inference Cooperative"
+},
+{
+"role": "link",
+"name": "inference.coop"
+},
+{
+"role": "link",
+"name": "jruohonen"
+},
+{
+"role": "link",
+"name": "2 hours ago"
+},
+{
+"role": "link",
+"name": "6 comments"
+},
+{
+"role": "link",
+"name": "OpenSSH 10.7"
+},
+{
+"role": "link",
+"name": "openssh.org"
+},
+{
+"role": "link",
+"name": "hellcow"
+},
+{
+"role": "link",
+"name": "12 hours ago"
+},
+{
+"role": "link",
+"name": "141 comments"
+},
+{
+"role": "link",
+"name": "DOS64SMP – x86-64 DOS Extender"
+},
+{
+"role": "link",
+"name": "github.com/thewhiteambit"
+},
+{
+"role": "link",
+"name": "userbinator"
+},
+{
+"role": "link",
+"name": "1 hour ago"
+},
+{
+"role": "link",
+"name": "discuss"
+},
+{
+"role": "link",
+"name": "Springer Nature websites offline for days after cyberattack"
+},
+{
+"role": "link",
+"name": "science.org"
+},
+{
+"role": "link",
+"name": "1659447091"
+},
+{
+"role": "link",
+"name": "1 hour ago"
+},
+{
+"role": "link",
+"name": "17 comments"
+},
+{
+"role": "link",
+"name": "Mosquito biting preferences at a large music festival"
+},
+{
+"role": "link",
+"name": "plos.org"
+},
+{
+"role": "link",
+"name": "bookofjoe"
+},
+{
+"role": "link",
+"name": "6 hours ago"
+},
+{
+"role": "link",
+"name": "69 comments"
+},
+{
+"role": "link",
+"name": "The future of electronics is European: A sovereign factory in Hamburg [video]"
+},
+{
+"role": "link",
+"name": "ccc.de"
+},
+{
+"role": "link",
+"name": "Fnoord"
+},
+{
+"role": "link",
+"name": "1 hour ago"
+},
+{
+"role": "link",
+"name": "12 comments"
+},
+{
+"role": "link",
+"name": "Progress in the slow removal of high memory"
+},
+{
+"role": "link",
+"name": "lwn.net"
+},
+{
+"role": "link",
+"name": "Jimmc414"
+},
+{
+"role": "link",
+"name": "3 hours ago"
+},
+{
+"role": "link",
+"name": "discuss"
+},
+{
+"role": "link",
+"name": "Show HN: Stem Fission, a new music source separation model"
+},
+{
+"role": "link",
+"name": "github.com/facebookresearch"
+},
+{
+"role": "link",
+"name": "Reubend"
+},
+{
+"role": "link",
+"name": "5 hours ago"
+},
+{
+"role": "link",
+"name": "22 comments"
+},
+{
+"role": "link",
+"name": "Old cRPGs on a Cheap Plastic Handheld"
+},
+{
+"role": "link",
+"name": "max.engineer"
+},
+{
+"role": "link",
+"name": "hakunin"
+},
+{
+"role": "link",
+"name": "6 hours ago"
+},
+{
+"role": "link",
+"name": "28 comments"
+},
+{
+"role": "link",
+"name": "QBasically"
+},
+{
+"role": "link",
+"name": "qbasically.com"
+},
+{
+"role": "link",
+"name": "mysterydip"
+},
+{
+"role": "link",
+"name": "10 hours ago"
+},
+{
+"role": "link",
+"name": "90 comments"
+},
+{
+"role": "link",
+"name": "A new A.I. find in a 1968 photo from space: The flash of a nuclear test"
+},
+{
+"role": "link",
+"name": "nytimes.com"
+},
+{
+"role": "link",
+"name": "droidjj"
+},
+{
+"role": "link",
+"name": "12 hours ago"
+},
+{
+"role": "link",
+"name": "95 comments"
+},
+{
+"role": "button",
+"name": "Search tabs"
+},
+{
+"role": "tab",
+"name": "about:blank"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Himalayas - Wikipedia"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Welcome to Python.org"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "The Python standard library — Python 3.15.3 documentation"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Hacker News"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "button",
+"name": "New Tab"
+}
+]
+},
+{
+"address": "https://github.com/python/cpython",
+"controls": [
+{
+"role": "link",
+"name": "Skip to content"
+},
+{
+"role": "link",
+"name": "Homepage"
+},
+{
+"role": "button",
+"name": "Products"
+},
+{
+"role": "button",
+"name": "Developers"
+},
+{
+"role": "button",
+"name": "Businesses"
+},
+{
+"role": "button",
+"name": "Resources"
+},
+{
+"role": "link",
+"name": "Pricing"
+},
+{
+"role": "button",
+"name": "Search or jump to, type / to search"
+},
+{
+"role": "link",
+"name": "Sign in"
+},
+{
+"role": "link",
+"name": "Sign up"
+},
+{
+"role": "button",
+"name": "Appearance settings"
+},
+{
+"role": "link",
+"name": "python"
+},
+{
+"role": "link",
+"name": "cpython"
+},
+{
+"role": "link",
+"name": "Code"
+},
+{
+"role": "link",
+"name": "Issues  (5k+)"
+},
+{
+"role": "link",
+"name": "Pull requests  (2.6k)"
+},
+{
+"role": "link",
+"name": "Actions"
+},
+{
+"role": "link",
+"name": "Projects"
+},
+{
+"role": "link",
+"name": "Security and quality"
+},
+{
+"role": "link",
+"name": "Insights"
+},
+{
+"role": "link",
+"name": "cpython"
+},
+{
+"role": "button",
+"name": "Sponsor python/cpython"
+},
+{
+"role": "link",
+"name": "You must be signed in to change notification settings"
+},
+{
+"role": "link",
+"name": "You must be signed in to fork a repository"
+},
+{
+"role": "link",
+"name": "Star  (77k)"
+},
+{
+"role": "button",
+"name": "main branch"
+},
+{
+"role": "link",
+"name": "6 Branches"
+},
+{
+"role": "link",
+"name": "689 Tags"
+},
+{
+"role": "button",
+"name": "Code"
+},
+{
+"role": "link",
+"name": "jeremyhylton"
+},
+{
+"role": "link",
+"name": "commits by jeremyhylton"
+},
+{
+"role": "link",
+"name": "gh-164748"
+},
+{
+"role": "link",
+"name": ": Preserve CO_METHOD on generic sync and async methods ("
+},
+{
+"role": "link",
+"name": "#164747"
+},
+{
+"role": "button",
+"name": "Open commit details"
+},
+{
+"role": "button",
+"name": "failure"
+},
+{
+"role": "link",
+"name": "Commit 6ae60fc"
+},
+{
+"role": "link",
+"name": "135,090 Commits"
+},
+{
+"role": "link",
+"name": ".azure-pipelines, (Directory)"
+},
+{
+"role": "link",
+"name": "gh-163009"
+},
+{
+"role": "link",
+"name": ": Move Windows-related files to"
+},
+{
+"role": "link",
+"name": "Platforms/Windows"
+},
+{
+"role": "link",
+"name": ".devcontainer, (Directory)"
+},
+{
+"role": "link",
+"name": "GH-140472"
+},
+{
+"role": "link",
+"name": ": Create a WASI devcontainer configuration ("
+},
+{
+"role": "link",
+"name": ".github, (Directory)"
+},
+{
+"role": "link",
+"name": "gh-163009"
+},
+{
+"role": "link",
+"name": ": Move Windows-related files to"
+},
+{
+"role": "link",
+"name": "Platforms/Windows"
+},
+{
+"role": "link",
+"name": ".well-known, (Directory)"
+},
+{
+"role": "link",
+"name": "add floss.fund manifest provenance ("
+},
+{
+"role": "link",
+"name": "#137529"
+},
+{
+"role": "link",
+"name": ")"
+},
+{
+"role": "link",
+"name": "Doc, (Directory)"
+},
+{
+"role": "link",
+"name": "gh-164339"
+},
+{
+"role": "link",
+"name": ": Update"
+},
+{
+"role": "link",
+"name": "json.JSONDecoder.raw_decode"
+},
+{
+"role": "link",
+"name": "docs ("
+},
+{
+"role": "link",
+"name": "Grammar, (Directory)"
+},
+{
+"role": "link",
+"name": "gh-162540"
+},
+{
+"role": "link",
+"name": ": Implement PEP 824 - None-coalescing operator ("
+},
+{
+"role": "link",
+"name": "Include, (Directory)"
+},
+{
+"role": "link",
+"name": "gh-126315"
+},
+{
+"role": "link",
+"name": ": Fix tracemalloc.start() and stop() races in the free-threa…"
+},
+{
+"role": "link",
+"name": "InternalDocs, (Directory)"
+},
+{
+"role": "link",
+"name": "gh-163009"
+},
+{
+"role": "link",
+"name": ": Move Windows-related files to"
+},
+{
+"role": "link",
+"name": "Platforms/Windows"
+},
+{
+"role": "link",
+"name": "Lib, (Directory)"
+},
+{
+"role": "link",
+"name": "gh-164748"
+},
+{
+"role": "link",
+"name": ": Preserve CO_METHOD on generic sync and async methods ("
+},
+{
+"role": "link",
+"name": "Mac, (Directory)"
+},
+{
+"role": "link",
+"name": "Fix the -b option in Mac/BuildScript/build-installer.py ("
+},
+{
+"role": "link",
+"name": "Misc, (Directory)"
+},
+{
+"role": "link",
+"name": "gh-164748"
+},
+{
+"role": "link",
+"name": ": Preserve CO_METHOD on generic sync and async methods ("
+},
+{
+"role": "link",
+"name": "www.python.org"
+},
+{
+"role": "link",
+"name": "Readme"
+},
+{
+"role": "link",
+"name": "License"
+},
+{
+"role": "link",
+"name": "Code of conduct"
+},
+{
+"role": "link",
+"name": "Contributing"
+},
+{
+"role": "link",
+"name": "Security policy"
+},
+{
+"role": "link",
+"name": "Activity"
+},
+{
+"role": "link",
+"name": "Custom properties"
+},
+{
+"role": "link",
+"name": "36.2k forks"
+},
+{
+"role": "link",
+"name": "Report repository"
+},
+{
+"role": "link",
+"name": "Releases"
+},
+{
+"role": "link",
+"name": "689tags"
+},
+{
+"role": "button",
+"name": "Search tabs"
+},
+{
+"role": "tab",
+"name": "about:blank"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Himalayas - Wikipedia"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Welcome to Python.org"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "The Python standard library — Python 3.15.3 documentation"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Hacker News"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "GitHub - python/cpython: The Python programming language · GitHub"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "button",
+"name": "New Tab"
+}
+]
+},
+{
+"address": "https://www.gutenberg.org/",
+"controls": [
+{
+"role": "link",
+"name": "Project Gutenberg"
+},
+{
+"role": "text_field",
+"name": "Search books"
+},
+{
+"role": "button",
+"name": "Go!"
+},
+{
+"role": "button",
+"name": "Donate via PayPal"
+},
+{
+"role": "link",
+"name": "Donate"
+},
+{
+"role": "link",
+"name": "How to Read"
+},
+{
+"role": "link",
+"name": "Popular"
+},
+{
+"role": "link",
+"name": "Main Categories"
+},
+{
+"role": "link",
+"name": "Reading Lists"
+},
+{
+"role": "link",
+"name": "Search Options"
+},
+{
+"role": "link",
+"name": "Newsletter"
+},
+{
+"role": "link",
+"name": "find more"
+},
+{
+"role": "link",
+"name": "Read free → Corografia portugueza e descripçam topografica do famoso reyno de Portugal"
+},
+{
+"role": "link",
+"name": "Read free → Rocambole 5 by Pierre Ponson du Terrail and Werner Anttila"
+},
+{
+"role": "link",
+"name": "Read free → Rocambole 4 by Pierre Ponson du Terrail and U. J. Vuorjoki"
+},
+{
+"role": "link",
+"name": "Read free → Ödlan by Mikael Lybeck"
+},
+{
+"role": "link",
+"name": "Read free → Younger sister by Helen R. Hull"
+},
+{
+"role": "link",
+"name": "Read free → The works of Samuel Johnson, LL.D. in nine volumes, volume 09 by Samuel Johnson"
+},
+{
+"role": "link",
+"name": "Read free → Die Todtenhand by F. le Prince"
+},
+{
+"role": "link",
+"name": "Read free → \"Till death—\" by Helen R. Hull"
+},
+{
+"role": "link",
+"name": "History"
+},
+{
+"role": "link",
+"name": "Literature"
+},
+{
+"role": "button",
+"name": "Search tabs"
+},
+{
+"role": "tab",
+"name": "about:blank"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Himalayas - Wikipedia"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Welcome to Python.org"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "The Python standard library — Python 3.15.3 documentation"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Hacker News"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "GitHub - python/cpython: The Python programming language · GitHub"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Free eBooks | Project Gutenberg"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "button",
+"name": "New Tab"
+}
+]
+},
+{
+"address": "https://openlibrary.org/",
+"controls": [
+{
+"role": "link",
+"name": "Internet Archive logo"
+},
+{
+"role": "link",
+"name": "Donate"
+},
+{
+"role": "button",
+"name": "Change Website Language English"
+},
+{
+"role": "link",
+"name": "Open Library logo"
+},
+{
+"role": "link",
+"name": "My Books"
+},
+{
+"role": "button",
+"name": "Browse"
+},
+{
+"role": "button",
+"name": "Search"
+},
+{
+"role": "link",
+"name": "Log In"
+},
+{
+"role": "link",
+"name": "Sign Up"
+},
+{
+"role": "button",
+"name": "Menu"
+},
+{
+"role": "link",
+"name": "Read Free Library Books Online Millions of books available through Controlled Digital Lending"
+},
+{
+"role": "link",
+"name": "Set a Yearly Reading Goal Learn how to set a yearly reading goal and track what you read"
+},
+{
+"role": "link",
+"name": "Keep Track of your Favorite Books Organize your Books using Lists & the Reading Log"
+},
+{
+"role": "link",
+"name": "Try the virtual Library Explorer Digital shelves organized like a physical library"
+},
+{
+"role": "toggle",
+"name": "Featured"
+},
+{
+"role": "toggle",
+"name": "Crime"
+},
+{
+"role": "toggle",
+"name": "Drama"
+},
+{
+"role": "toggle",
+"name": "Fantasy"
+},
+{
+"role": "toggle",
+"name": "Horror"
+},
+{
+"role": "toggle",
+"name": "Mystery"
+},
+{
+"role": "toggle",
+"name": "Romance"
+},
+{
+"role": "toggle",
+"name": "Sci-Fi"
+},
+{
+"role": "button",
+"name": "Search tabs"
+},
+{
+"role": "tab",
+"name": "about:blank"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Himalayas - Wikipedia"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Welcome to Python.org"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "The Python standard library — Python 3.15.3 documentation"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Hacker News"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "GitHub - python/cpython: The Python programming language · GitHub"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Free eBooks | Project Gutenberg"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Welcome to Open Library | Open Library"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "button",
+"name": "New Tab"
+}
+]
+},
+{
+"address": "https://www.w3.org/",
+"controls": [
+{
+"role": "link",
+"name": "Skip to content"
+},
+{
+"role": "link",
+"name": "日本語ホームページ Japanese website"
+},
+{
+"role": "link",
+"name": "简体中文首页 Chinese website"
+},
+{
+"role": "link",
+"name": "W3C Visit the W3C homepage"
+},
+{
+"role": "button",
+"name": "Menu"
+},
+{
+"role": "link",
+"name": "standards and guidelines"
+},
+{
+"role": "link",
+"name": "accessibility"
+},
+{
+"role": "link",
+"name": "internationalization"
+},
+{
+"role": "link",
+"name": "privacy"
+},
+{
+"role": "link",
+"name": "security"
+},
+{
+"role": "link",
+"name": "web sustainability"
+},
+{
+"role": "link",
+"name": "Read more about W3C"
+},
+{
+"role": "button",
+"name": "Search tabs"
+},
+{
+"role": "tab",
+"name": "about:blank"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Himalayas - Wikipedia"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Welcome to Python.org"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "The Python standard library — Python 3.15.3 documentation"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Hacker News"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "GitHub - python/cpython: The Python programming language · GitHub"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Free eBooks | Project Gutenberg"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Welcome to Open Library | Open Library"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "W3C"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "button",
+"name": "New Tab"
+}
+]
+},
+{
+"address": "https://www.nasa.gov/",
+"controls": [
+{
+"role": "button",
+"name": "Explore"
+},
+{
+"role": "text_field",
+"name": "Search"
+},
+{
+"role": "link",
+"name": "NASA Logo"
+},
+{
+"role": "button",
+"name": "News & Events"
+},
+{
+"role": "button",
+"name": "Multimedia"
+},
+{
+"role": "link",
+"name": "NASA+ LIVE"
+},
+{
+"role": "link",
+"name": "U.S. Spacewalk 104"
+},
+{
+"role": "link",
+"name": "Live Views"
+},
+{
+"role": "button",
+"name": "Change Slide to Ready to Roll"
+},
+{
+"role": "button",
+"name": "Change Slide to NASA’s Golden Age"
+},
+{
+"role": "button",
+"name": "Pause slideshow"
+},
+{
+"role": "button",
+"name": "Search tabs"
+},
+{
+"role": "tab",
+"name": "about:blank"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Himalayas - Wikipedia"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Welcome to Python.org"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "The Python standard library — Python 3.15.3 documentation"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Hacker News"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "GitHub - python/cpython: The Python programming language · GitHub"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Free eBooks | Project Gutenberg"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Welcome to Open Library | Open Library"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "W3C"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "NASA"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "button",
+"name": "New Tab"
+}
+]
+},
+{
+"address": "https://www.gov.uk/",
+"controls": [
+{
+"role": "button",
+"name": "Accept additional cookies"
+},
+{
+"role": "button",
+"name": "Reject additional cookies"
+},
+{
+"role": "link",
+"name": "View cookies"
+},
+{
+"role": "link",
+"name": "Skip to main content"
+},
+{
+"role": "link",
+"name": "Go to the GOV.UK homepage"
+},
+{
+"role": "button",
+"name": "Show navigation menu"
+},
+{
+"role": "button",
+"name": "Show search menu"
+},
+{
+"role": "button",
+"name": "Search GOV.UK"
+},
+{
+"role": "button",
+"name": "Search tabs"
+},
+{
+"role": "tab",
+"name": "about:blank"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Himalayas - Wikipedia"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Welcome to Python.org"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "The Python standard library — Python 3.15.3 documentation"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Hacker News"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "GitHub - python/cpython: The Python programming language · GitHub"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Free eBooks | Project Gutenberg"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Welcome to Open Library | Open Library"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "W3C"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "NASA"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Welcome to GOV.UK"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "button",
+"name": "New Tab"
+}
+]
+},
+{
+"address": "https://arxiv.org/",
+"controls": [
+{
+"role": "link",
+"name": "Happy Holidays from arXiv"
+},
+{
+"role": "button",
+"name": "Dismiss announcement"
+},
+{
+"role": "link",
+"name": "archive home"
+},
+{
+"role": "link",
+"name": "Search"
+},
+{
+"role": "link",
+"name": "Submit"
+},
+{
+"role": "link",
+"name": "Donate"
+},
+{
+"role": "link",
+"name": "Log in"
+},
+{
+"role": "button",
+"name": "Search"
+},
+{
+"role": "button",
+"name": "Form Interface"
+},
+{
+"role": "button",
+"name": "Catchup"
+},
+{
+"role": "link",
+"name": "Astrophysics"
+},
+{
+"role": "link",
+"name": "new astro-ph"
+},
+{
+"role": "link",
+"name": "recent astro-ph"
+},
+{
+"role": "link",
+"name": "search astro-ph"
+},
+{
+"role": "link",
+"name": "Astrophysics Astrophysics of Galaxies"
+},
+{
+"role": "link",
+"name": "Astrophysics Cosmology and Nongalactic Astrophysics"
+},
+{
+"role": "link",
+"name": "Astrophysics Earth and Planetary Astrophysics"
+},
+{
+"role": "link",
+"name": "Astrophysics High Energy Astrophysical Phenomena"
+},
+{
+"role": "link",
+"name": "Astrophysics Instrumentation and Methods for Astrophysics"
+},
+{
+"role": "link",
+"name": "Astrophysics Solar and Stellar Astrophysics"
+},
+{
+"role": "link",
+"name": "Condensed Matter"
+},
+{
+"role": "link",
+"name": "new cond-mat"
+},
+{
+"role": "link",
+"name": "recent cond-mat"
+},
+{
+"role": "link",
+"name": "search cond-mat"
+},
+{
+"role": "link",
+"name": "Condensed Matter Disordered Systems and Neural Networks"
+},
+{
+"role": "link",
+"name": "Condensed Matter Materials Science"
+},
+{
+"role": "link",
+"name": "Condensed Matter Mesoscale and Nanoscale Physics"
+},
+{
+"role": "link",
+"name": "Condensed Matter Other Condensed Matter"
+},
+{
+"role": "link",
+"name": "Condensed Matter Quantum Gases"
+},
+{
+"role": "link",
+"name": "Condensed Matter Soft Condensed Matter"
+},
+{
+"role": "link",
+"name": "Condensed Matter Statistical Mechanics"
+},
+{
+"role": "link",
+"name": "Condensed Matter Strongly Correlated Electrons"
+},
+{
+"role": "link",
+"name": "Condensed Matter Superconductivity"
+},
+{
+"role": "link",
+"name": "General Relativity and Quantum Cosmology"
+},
+{
+"role": "link",
+"name": "new gr-qc"
+},
+{
+"role": "link",
+"name": "recent gr-qc"
+},
+{
+"role": "link",
+"name": "search gr-qc"
+},
+{
+"role": "link",
+"name": "High Energy Physics - Experiment"
+},
+{
+"role": "link",
+"name": "new hep-ex"
+},
+{
+"role": "link",
+"name": "recent hep-ex"
+},
+{
+"role": "link",
+"name": "search hep-ex"
+},
+{
+"role": "link",
+"name": "High Energy Physics - Lattice"
+},
+{
+"role": "link",
+"name": "new hep-lat"
+},
+{
+"role": "link",
+"name": "recent hep-lat"
+},
+{
+"role": "link",
+"name": "search hep-lat"
+},
+{
+"role": "link",
+"name": "High Energy Physics - Phenomenology"
+},
+{
+"role": "link",
+"name": "new hep-ph"
+},
+{
+"role": "link",
+"name": "recent hep-ph"
+},
+{
+"role": "link",
+"name": "search hep-ph"
+},
+{
+"role": "link",
+"name": "High Energy Physics - Theory"
+},
+{
+"role": "link",
+"name": "new hep-th"
+},
+{
+"role": "link",
+"name": "recent hep-th"
+},
+{
+"role": "link",
+"name": "search hep-th"
+},
+{
+"role": "link",
+"name": "Mathematical Physics"
+},
+{
+"role": "link",
+"name": "new math-ph"
+},
+{
+"role": "link",
+"name": "recent math-ph"
+},
+{
+"role": "link",
+"name": "search math-ph"
+},
+{
+"role": "link",
+"name": "Nonlinear Sciences"
+},
+{
+"role": "link",
+"name": "new nlin"
+},
+{
+"role": "link",
+"name": "recent nlin"
+},
+{
+"role": "link",
+"name": "search nlin"
+},
+{
+"role": "link",
+"name": "Nonlinear Sciences Adaptation and Self-Organizing Systems"
+},
+{
+"role": "link",
+"name": "Nonlinear Sciences Cellular Automata and Lattice Gases"
+},
+{
+"role": "link",
+"name": "Nonlinear Sciences Chaotic Dynamics"
+},
+{
+"role": "link",
+"name": "Nonlinear Sciences Exactly Solvable and Integrable Systems"
+},
+{
+"role": "link",
+"name": "Nonlinear Sciences Pattern Formation and Solitons"
+},
+{
+"role": "link",
+"name": "Nuclear Experiment"
+},
+{
+"role": "link",
+"name": "new nucl-ex"
+},
+{
+"role": "link",
+"name": "recent nucl-ex"
+},
+{
+"role": "link",
+"name": "search nucl-ex"
+},
+{
+"role": "link",
+"name": "Nuclear Theory"
+},
+{
+"role": "link",
+"name": "new nucl-th"
+},
+{
+"role": "link",
+"name": "recent nucl-th"
+},
+{
+"role": "link",
+"name": "search nucl-th"
+},
+{
+"role": "link",
+"name": "Physics"
+},
+{
+"role": "link",
+"name": "new physics"
+},
+{
+"role": "link",
+"name": "recent physics"
+},
+{
+"role": "link",
+"name": "search physics"
+},
+{
+"role": "link",
+"name": "Physics Accelerator Physics"
+},
+{
+"role": "link",
+"name": "Physics Applied Physics"
+},
+{
+"role": "link",
+"name": "Physics Atmospheric and Oceanic Physics"
+},
+{
+"role": "link",
+"name": "Physics Atomic and Molecular Clusters"
+},
+{
+"role": "link",
+"name": "Physics Atomic Physics"
+},
+{
+"role": "link",
+"name": "Physics Biological Physics"
+},
+{
+"role": "link",
+"name": "Physics Chemical Physics"
+},
+{
+"role": "link",
+"name": "Physics Classical Physics"
+},
+{
+"role": "link",
+"name": "Physics Computational Physics"
+},
+{
+"role": "link",
+"name": "Physics Data Analysis, Statistics and Probability"
+},
+{
+"role": "link",
+"name": "Physics Fluid Dynamics"
+},
+{
+"role": "link",
+"name": "Physics General Physics"
+},
+{
+"role": "link",
+"name": "Physics Geophysics"
+},
+{
+"role": "link",
+"name": "Physics History and Philosophy of Physics"
+},
+{
+"role": "link",
+"name": "Physics Instrumentation and Detectors"
+},
+{
+"role": "link",
+"name": "Physics Medical Physics"
+},
+{
+"role": "link",
+"name": "Physics Optics"
+},
+{
+"role": "link",
+"name": "Physics Physics and Society"
+},
+{
+"role": "link",
+"name": "Physics Physics Education"
+},
+{
+"role": "link",
+"name": "Physics Plasma Physics"
+},
+{
+"role": "link",
+"name": "Physics Popular Physics"
+},
+{
+"role": "link",
+"name": "Physics Space Physics"
+},
+{
+"role": "link",
+"name": "Quantum Physics"
+},
+{
+"role": "link",
+"name": "new quant-ph"
+},
+{
+"role": "link",
+"name": "recent quant-ph"
+},
+{
+"role": "link",
+"name": "search quant-ph"
+},
+{
+"role": "link",
+"name": "Mathematics"
+},
+{
+"role": "link",
+"name": "new math"
+},
+{
+"role": "link",
+"name": "recent math"
+},
+{
+"role": "link",
+"name": "search math"
+},
+{
+"role": "link",
+"name": "detailed description Mathematics"
+},
+{
+"role": "link",
+"name": "Mathematics Algebraic Geometry"
+},
+{
+"role": "link",
+"name": "Mathematics Algebraic Topology"
+},
+{
+"role": "link",
+"name": "Mathematics Analysis of PDEs"
+},
+{
+"role": "link",
+"name": "Mathematics Category Theory"
+},
+{
+"role": "link",
+"name": "Mathematics Classical Analysis and ODEs"
+},
+{
+"role": "link",
+"name": "Mathematics Combinatorics"
+},
+{
+"role": "link",
+"name": "Mathematics Commutative Algebra"
+},
+{
+"role": "link",
+"name": "Mathematics Complex Variables"
+},
+{
+"role": "link",
+"name": "Mathematics Differential Geometry"
+},
+{
+"role": "link",
+"name": "Mathematics Dynamical Systems"
+},
+{
+"role": "link",
+"name": "Mathematics Functional Analysis"
+},
+{
+"role": "link",
+"name": "Mathematics General Mathematics"
+},
+{
+"role": "link",
+"name": "Mathematics General Topology"
+},
+{
+"role": "link",
+"name": "Mathematics Geometric Topology"
+},
+{
+"role": "link",
+"name": "Mathematics Group Theory"
+},
+{
+"role": "link",
+"name": "Mathematics History and Overview"
+},
+{
+"role": "link",
+"name": "Mathematics Information Theory"
+},
+{
+"role": "link",
+"name": "Mathematics K-Theory and Homology"
+},
+{
+"role": "link",
+"name": "Mathematics Logic"
+},
+{
+"role": "link",
+"name": "Mathematics Mathematical Physics"
+},
+{
+"role": "link",
+"name": "Mathematics Metric Geometry"
+},
+{
+"role": "link",
+"name": "Mathematics Number Theory"
+},
+{
+"role": "link",
+"name": "Mathematics Numerical Analysis"
+},
+{
+"role": "link",
+"name": "Mathematics Operator Algebras"
+},
+{
+"role": "link",
+"name": "Mathematics Optimization and Control"
+},
+{
+"role": "link",
+"name": "Mathematics Probability"
+},
+{
+"role": "link",
+"name": "Mathematics Quantum Algebra"
+},
+{
+"role": "link",
+"name": "Mathematics Representation Theory"
+},
+{
+"role": "link",
+"name": "Mathematics Rings and Algebras"
+},
+{
+"role": "link",
+"name": "Mathematics Spectral Theory"
+},
+{
+"role": "link",
+"name": "Mathematics Statistics Theory"
+},
+{
+"role": "link",
+"name": "Mathematics Symplectic Geometry"
+},
+{
+"role": "button",
+"name": "Search tabs"
+},
+{
+"role": "tab",
+"name": "about:blank"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Himalayas - Wikipedia"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Welcome to Python.org"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "The Python standard library — Python 3.15.3 documentation"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Hacker News"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "GitHub - python/cpython: The Python programming language · GitHub"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "tab",
+"name": "Free eBooks | Project Gutenberg"
+},
+{
+"role": "tab",
+"name": "Welcome to Open Library | Open Library"
+},
+{
+"role": "tab",
+"name": "W3C"
+},
+{
+"role": "tab",
+"name": "NASA"
+},
+{
+"role": "tab",
+"name": "Welcome to GOV.UK"
+},
+{
+"role": "tab",
+"name": "arXiv.org e-Print archive - Memory usage - 33.0 MB"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "button",
+"name": "New Tab"
+}
+]
+},
+{
+"address": "https://www.rust-lang.org/",
+"controls": [
+{
+"role": "link",
+"name": "Rust Logo"
+},
+{
+"role": "link",
+"name": "Install"
+},
+{
+"role": "link",
+"name": "Learn"
+},
+{
+"role": "link",
+"name": "Playground"
+},
+{
+"role": "link",
+"name": "Tools"
+},
+{
+"role": "link",
+"name": "Governance"
+},
+{
+"role": "link",
+"name": "Funding"
+},
+{
+"role": "link",
+"name": "Community"
+},
+{
+"role": "link",
+"name": "Blog"
+},
+{
+"role": "link",
+"name": "GET STARTED"
+},
+{
+"role": "link",
+"name": "Version 1.101.0"
+},
+{
+"role": "button",
+"name": "Search tabs"
+},
+{
+"role": "tab",
+"name": "about:blank"
+},
+{
+"role": "tab",
+"name": "Himalayas - Wikipedia"
+},
+{
+"role": "tab",
+"name": "Welcome to Python.org"
+},
+{
+"role": "tab",
+"name": "The Python standard library — Python 3.15.3 documentation"
+},
+{
+"role": "tab",
+"name": "Hacker News"
+},
+{
+"role": "tab",
+"name": "GitHub - python/cpython: The Python programming language · GitHub"
+},
+{
+"role": "tab",
+"name": "Free eBooks | Project Gutenberg"
+},
+{
+"role": "tab",
+"name": "Welcome to Open Library | Open Library"
+},
+{
+"role": "tab",
+"name": "W3C"
+},
+{
+"role": "tab",
+"name": "NASA"
+},
+{
+"role": "tab",
+"name": "Welcome to GOV.UK"
+},
+{
+"role": "tab",
+"name": "arXiv.org e-Print archive - Memory usage - 33.0 MB"
+},
+{
+"role": "tab",
+"name": "Rust Programming Language"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "button",
+"name": "New Tab"
+}
+]
+},
+{
+"address": "https://nodejs.org/en",
+"controls": [
+{
+"role": "link",
+"name": "Home"
+},
+{
+"role": "button",
+"name": "Toggle navigation menu"
+},
+{
+"role": "toggle",
+"name": "Toggle navigation menu"
+},
+{
+"role": "button",
+"name": "Get Node.js®"
+},
+{
+"role": "button",
+"name": "Get security support for EOL Node.js versions"
+},
+{
+"role": "button",
+"name": "TuxCare"
+},
+{
+"role": "button",
+"name": "NodeSource"
+},
+{
+"role": "button",
+"name": "Microsoft Azure"
+},
+{
+"role": "button",
+"name": "Vercel"
+},
+{
+"role": "button",
+"name": "DigitalOcean"
+},
+{
+"role": "button",
+"name": "Cloudflare"
+},
+{
+"role": "button",
+"name": "MacStadium"
+},
+{
+"role": "button",
+"name": "HeroDevs"
+},
+{
+"role": "link",
+"name": "and more"
+},
+{
+"role": "tab",
+"name": "Create an HTTP Server"
+},
+{
+"role": "tab",
+"name": "Write Tests"
+},
+{
+"role": "tab",
+"name": "Read and Hash a File"
+},
+{
+"role": "tab",
+"name": "Streams Pipeline"
+},
+{
+"role": "button",
+"name": "createServer"
+},
+{
+"role": "button",
+"name": "server"
+},
+{
+"role": "button",
+"name": "createServer"
+},
+{
+"role": "button",
+"name": "req"
+},
+{
+"role": "button",
+"name": "res"
+},
+{
+"role": "button",
+"name": "res"
+},
+{
+"role": "button",
+"name": "writeHead"
+},
+{
+"role": "button",
+"name": "res"
+},
+{
+"role": "button",
+"name": "end"
+},
+{
+"role": "button",
+"name": "server"
+},
+{
+"role": "button",
+"name": "listen"
+},
+{
+"role": "button",
+"name": "console"
+},
+{
+"role": "button",
+"name": "log"
+},
+{
+"role": "button",
+"name": "Copy to clipboard"
+},
+{
+"role": "link",
+"name": "Learning materials"
+},
+{
+"role": "link",
+"name": "v26.15.1 Latest LTS"
+},
+{
+"role": "link",
+"name": "v27.0.0-alpha.0.5.0 Latest Alpha"
+},
+{
+"role": "link",
+"name": "https://github.com/nodejs/node"
+},
+{
+"role": "link",
+"name": "https://discord.gg/nodejs"
+},
+{
+"role": "link",
+"name": "https://bsky.app/profile/nodejs.org"
+},
+{
+"role": "link",
+"name": "https://twitter.com/nodejs"
+},
+{
+"role": "link",
+"name": "https://slack-invite.openjsf.org/"
+},
+{
+"role": "link",
+"name": "https://www.linkedin.com/company/node-js"
+},
+{
+"role": "button",
+"name": "Search tabs"
+},
+{
+"role": "tab",
+"name": "about:blank"
+},
+{
+"role": "tab",
+"name": "Himalayas - Wikipedia"
+},
+{
+"role": "tab",
+"name": "Welcome to Python.org"
+},
+{
+"role": "tab",
+"name": "The Python standard library — Python 3.15.3 documentation"
+},
+{
+"role": "tab",
+"name": "Hacker News"
+},
+{
+"role": "tab",
+"name": "GitHub - python/cpython: The Python programming language · GitHub"
+},
+{
+"role": "tab",
+"name": "Free eBooks | Project Gutenberg"
+},
+{
+"role": "tab",
+"name": "Welcome to Open Library | Open Library"
+},
+{
+"role": "tab",
+"name": "W3C"
+},
+{
+"role": "tab",
+"name": "NASA"
+},
+{
+"role": "tab",
+"name": "Welcome to GOV.UK"
+},
+{
+"role": "tab",
+"name": "arXiv.org e-Print archive - Memory usage - 33.0 MB"
+},
+{
+"role": "tab",
+"name": "Rust Programming Language"
+},
+{
+"role": "tab",
+"name": "Node.js — Run JavaScript Everywhere"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "button",
+"name": "New Tab"
+}
+]
+},
+{
+"address": "https://www.debian.org/",
+"controls": [
+{
+"role": "link",
+"name": "Debian"
+},
+{
+"role": "button",
+"name": "Search"
+},
+{
+"role": "link",
+"name": "Blog"
+},
+{
+"role": "link",
+"name": "Micronews"
+},
+{
+"role": "link",
+"name": "Planet"
+},
+{
+"role": "link",
+"name": "Wiki"
+},
+{
+"role": "link",
+"name": "People"
+},
+{
+"role": "link",
+"name": "Download"
+},
+{
+"role": "link",
+"name": "Other downloads"
+},
+{
+"role": "link",
+"name": "Why Debian"
+},
+{
+"role": "link",
+"name": "User Support"
+},
+{
+"role": "button",
+"name": "Search tabs"
+},
+{
+"role": "tab",
+"name": "about:blank"
+},
+{
+"role": "tab",
+"name": "Himalayas - Wikipedia"
+},
+{
+"role": "tab",
+"name": "Welcome to Python.org"
+},
+{
+"role": "tab",
+"name": "The Python standard library — Python 3.15.3 documentation"
+},
+{
+"role": "tab",
+"name": "Hacker News"
+},
+{
+"role": "tab",
+"name": "GitHub - python/cpython: The Python programming language · GitHub"
+},
+{
+"role": "tab",
+"name": "Free eBooks | Project Gutenberg"
+},
+{
+"role": "tab",
+"name": "Welcome to Open Library | Open Library"
+},
+{
+"role": "tab",
+"name": "W3C"
+},
+{
+"role": "tab",
+"name": "NASA"
+},
+{
+"role": "tab",
+"name": "Welcome to GOV.UK"
+},
+{
+"role": "tab",
+"name": "arXiv.org e-Print archive - Memory usage - 33.0 MB"
+},
+{
+"role": "tab",
+"name": "Rust Programming Language"
+},
+{
+"role": "tab",
+"name": "Node.js — Run JavaScript Everywhere"
+},
+{
+"role": "tab",
+"name": "Debian -- The Universal Operating System"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "button",
+"name": "New Tab"
+}
+]
+},
+{
+"address": "https://www.kernel.org/",
+"controls": [
+{
+"role": "link",
+"name": "The Linux Kernel Archives"
+},
+{
+"role": "link",
+"name": "About"
+},
+{
+"role": "link",
+"name": "Contact us"
+},
+{
+"role": "link",
+"name": "FAQ"
+},
+{
+"role": "link",
+"name": "Releases"
+},
+{
+"role": "link",
+"name": "Signatures"
+},
+{
+"role": "link",
+"name": "Site news"
+},
+{
+"role": "link",
+"name": "HTTP"
+},
+{
+"role": "link",
+"name": "https://www.kernel.org/pub/"
+},
+{
+"role": "link",
+"name": "GIT"
+},
+{
+"role": "link",
+"name": "https://git.kernel.org/"
+},
+{
+"role": "link",
+"name": "RSYNC"
+},
+{
+"role": "link",
+"name": "7.4"
+},
+{
+"role": "link",
+"name": "Download"
+},
+{
+"role": "link",
+"name": "tarball"
+},
+{
+"role": "link",
+"name": "pgp"
+},
+{
+"role": "link",
+"name": "patch"
+},
+{
+"role": "link",
+"name": "view diff"
+},
+{
+"role": "link",
+"name": "browse"
+},
+{
+"role": "link",
+"name": "tarball"
+},
+{
+"role": "link",
+"name": "pgp"
+},
+{
+"role": "link",
+"name": "patch"
+},
+{
+"role": "link",
+"name": "inc. patch"
+},
+{
+"role": "link",
+"name": "view diff"
+},
+{
+"role": "link",
+"name": "browse"
+},
+{
+"role": "link",
+"name": "changelog"
+},
+{
+"role": "link",
+"name": "tarball"
+},
+{
+"role": "link",
+"name": "pgp"
+},
+{
+"role": "link",
+"name": "patch"
+},
+{
+"role": "link",
+"name": "inc. patch"
+},
+{
+"role": "link",
+"name": "view diff"
+},
+{
+"role": "link",
+"name": "browse"
+},
+{
+"role": "link",
+"name": "changelog"
+},
+{
+"role": "link",
+"name": "tarball"
+},
+{
+"role": "link",
+"name": "pgp"
+},
+{
+"role": "link",
+"name": "patch"
+},
+{
+"role": "link",
+"name": "inc. patch"
+},
+{
+"role": "link",
+"name": "view diff"
+},
+{
+"role": "link",
+"name": "browse"
+},
+{
+"role": "link",
+"name": "changelog"
+},
+{
+"role": "link",
+"name": "tarball"
+},
+{
+"role": "link",
+"name": "pgp"
+},
+{
+"role": "link",
+"name": "patch"
+},
+{
+"role": "link",
+"name": "inc. patch"
+},
+{
+"role": "link",
+"name": "view diff"
+},
+{
+"role": "link",
+"name": "browse"
+},
+{
+"role": "link",
+"name": "changelog"
+},
+{
+"role": "link",
+"name": "tarball"
+},
+{
+"role": "link",
+"name": "pgp"
+},
+{
+"role": "link",
+"name": "patch"
+},
+{
+"role": "link",
+"name": "inc. patch"
+},
+{
+"role": "link",
+"name": "view diff"
+},
+{
+"role": "link",
+"name": "browse"
+},
+{
+"role": "link",
+"name": "changelog"
+},
+{
+"role": "link",
+"name": "tarball"
+},
+{
+"role": "link",
+"name": "pgp"
+},
+{
+"role": "link",
+"name": "patch"
+},
+{
+"role": "link",
+"name": "inc. patch"
+},
+{
+"role": "link",
+"name": "view diff"
+},
+{
+"role": "link",
+"name": "browse"
+},
+{
+"role": "link",
+"name": "changelog"
+},
+{
+"role": "link",
+"name": "tarball"
+},
+{
+"role": "link",
+"name": "pgp"
+},
+{
+"role": "link",
+"name": "patch"
+},
+{
+"role": "link",
+"name": "inc. patch"
+},
+{
+"role": "link",
+"name": "view diff"
+},
+{
+"role": "link",
+"name": "browse"
+},
+{
+"role": "link",
+"name": "changelog"
+},
+{
+"role": "link",
+"name": "browse"
+},
+{
+"role": "link",
+"name": "Git Trees"
+},
+{
+"role": "link",
+"name": "Documentation"
+},
+{
+"role": "link",
+"name": "Kernel Mailing Lists"
+},
+{
+"role": "link",
+"name": "Patchwork"
+},
+{
+"role": "link",
+"name": "Code of Conduct"
+},
+{
+"role": "link",
+"name": "Reporting Issues"
+},
+{
+"role": "link",
+"name": "Mirrors"
+},
+{
+"role": "link",
+"name": "Linux.com"
+},
+{
+"role": "link",
+"name": "Linux Foundation"
+},
+{
+"role": "link",
+"name": "Site Atom feed"
+},
+{
+"role": "link",
+"name": "Releases Atom Feed"
+},
+{
+"role": "link",
+"name": "Kernel Planet"
+},
+{
+"role": "button",
+"name": "Search tabs"
+},
+{
+"role": "tab",
+"name": "about:blank"
+},
+{
+"role": "tab",
+"name": "Himalayas - Wikipedia"
+},
+{
+"role": "tab",
+"name": "Welcome to Python.org"
+},
+{
+"role": "tab",
+"name": "The Python standard library — Python 3.15.3 documentation"
+},
+{
+"role": "tab",
+"name": "Hacker News"
+},
+{
+"role": "tab",
+"name": "GitHub - python/cpython: The Python programming language · GitHub"
+},
+{
+"role": "tab",
+"name": "Free eBooks | Project Gutenberg"
+},
+{
+"role": "tab",
+"name": "Welcome to Open Library | Open Library"
+},
+{
+"role": "tab",
+"name": "W3C"
+},
+{
+"role": "tab",
+"name": "NASA"
+},
+{
+"role": "tab",
+"name": "Welcome to GOV.UK"
+},
+{
+"role": "tab",
+"name": "arXiv.org e-Print archive - Memory usage - 33.0 MB"
+},
+{
+"role": "tab",
+"name": "Rust Programming Language"
+},
+{
+"role": "tab",
+"name": "Node.js — Run JavaScript Everywhere"
+},
+{
+"role": "tab",
+"name": "Debian -- The Universal Operating System"
+},
+{
+"role": "tab",
+"name": "The Linux Kernel Archives"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "button",
+"name": "New Tab"
+}
+]
+},
+{
+"address": "https://pypi.org/",
+"controls": [
+{
+"role": "link",
+"name": "PyPI"
+},
+{
+"role": "link",
+"name": "Blog"
+},
+{
+"role": "link",
+"name": "Docs"
+},
+{
+"role": "link",
+"name": "Log in"
+},
+{
+"role": "link",
+"name": "Register"
+},
+{
+"role": "button",
+"name": "Change language"
+},
+{
+"role": "text_field",
+"name": "Search PyPI"
+},
+{
+"role": "button",
+"name": "Search"
+},
+{
+"role": "link",
+"name": "browse projects"
+},
+{
+"role": "link",
+"name": "organization account"
+},
+{
+"role": "link",
+"name": "Learn about installing packages"
+},
+{
+"role": "link",
+"name": "Learn how to package your Python code for PyPI"
+},
+{
+"role": "button",
+"name": "Search tabs"
+},
+{
+"role": "tab",
+"name": "about:blank"
+},
+{
+"role": "tab",
+"name": "Himalayas - Wikipedia"
+},
+{
+"role": "tab",
+"name": "Welcome to Python.org"
+},
+{
+"role": "tab",
+"name": "The Python standard library — Python 3.15.3 documentation"
+},
+{
+"role": "tab",
+"name": "Hacker News"
+},
+{
+"role": "tab",
+"name": "GitHub - python/cpython: The Python programming language · GitHub"
+},
+{
+"role": "tab",
+"name": "Free eBooks | Project Gutenberg"
+},
+{
+"role": "tab",
+"name": "Welcome to Open Library | Open Library"
+},
+{
+"role": "tab",
+"name": "W3C"
+},
+{
+"role": "tab",
+"name": "NASA"
+},
+{
+"role": "tab",
+"name": "Welcome to GOV.UK"
+},
+{
+"role": "tab",
+"name": "arXiv.org e-Print archive - Memory usage - 33.0 MB"
+},
+{
+"role": "tab",
+"name": "Rust Programming Language"
+},
+{
+"role": "tab",
+"name": "Node.js — Run JavaScript Everywhere"
+},
+{
+"role": "tab",
+"name": "Debian -- The Universal Operating System"
+},
+{
+"role": "tab",
+"name": "The Linux Kernel Archives"
+},
+{
+"role": "tab",
+"name": "PyPI · The Python Package Index"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "button",
+"name": "New Tab"
+}
+]
+}
+],
+"test": [
+{
+"address": "https://developer.mozilla.org/en-US/",
+"controls": [
+{
+"role": "link",
+"name": "Descope Use Descope's visual workflows, SDKs, and MCP server to add auth to your customer apps and AI agents. Trusted by"
+},
+{
+"role": "link",
+"name": "AD"
+},
+{
+"role": "link",
+"name": "MDN"
+},
+{
+"role": "button",
+"name": "HTML"
+},
+{
+"role": "button",
+"name": "CSS"
+},
+{
+"role": "button",
+"name": "JavaScript"
+},
+{
+"role": "button",
+"name": "Web APIs"
+},
+{
+"role": "button",
+"name": "All"
+},
+{
+"role": "button",
+"name": "Learn"
+},
+{
+"role": "button",
+"name": "Tools"
+},
+{
+"role": "button",
+"name": "About"
+},
+{
+"role": "link",
+"name": "Blog"
+},
+{
+"role": "button",
+"name": "Search the site"
+},
+{
+"role": "link",
+"name": "Log in"
+},
+{
+"role": "link",
+"name": "MDN"
+},
+{
+"role": "button",
+"name": "Switch color theme"
+},
+{
+"role": "button",
+"name": "English (US)"
+},
+{
+"role": "link",
+"name": "CSS"
+},
+{
+"role": "link",
+"name": "HTML"
+},
+{
+"role": "link",
+"name": "JavaScript"
+},
+{
+"role": "button",
+"name": "Search"
+},
+{
+"role": "link",
+"name": "Descope"
+},
+{
+"role": "link",
+"name": "AD"
+},
+{
+"role": "button",
+"name": "Search tabs"
+},
+{
+"role": "tab",
+"name": "about:blank"
+},
+{
+"role": "tab",
+"name": "Himalayas - Wikipedia"
+},
+{
+"role": "tab",
+"name": "Welcome to Python.org"
+},
+{
+"role": "tab",
+"name": "The Python standard library — Python 3.15.3 documentation"
+},
+{
+"role": "tab",
+"name": "Hacker News"
+},
+{
+"role": "tab",
+"name": "GitHub - python/cpython: The Python programming language · GitHub"
+},
+{
+"role": "tab",
+"name": "Free eBooks | Project Gutenberg"
+},
+{
+"role": "tab",
+"name": "Welcome to Open Library | Open Library"
+},
+{
+"role": "tab",
+"name": "W3C"
+},
+{
+"role": "tab",
+"name": "NASA"
+},
+{
+"role": "tab",
+"name": "Welcome to GOV.UK"
+},
+{
+"role": "tab",
+"name": "arXiv.org e-Print archive - Memory usage - 33.0 MB"
+},
+{
+"role": "tab",
+"name": "Rust Programming Language"
+},
+{
+"role": "tab",
+"name": "Node.js — Run JavaScript Everywhere"
+},
+{
+"role": "tab",
+"name": "Debian -- The Universal Operating System"
+},
+{
+"role": "tab",
+"name": "The Linux Kernel Archives"
+},
+{
+"role": "tab",
+"name": "PyPI · The Python Package Index"
+},
+{
+"role": "tab",
+"name": "MDN Web Docs"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "button",
+"name": "New Tab"
+}
+]
+},
+{
+"address": "https://www.who.int/",
+"controls": [
+{
+"role": "link",
+"name": "World Health Organization, home page"
+},
+{
+"role": "button",
+"name": "Regions"
+},
+{
+"role": "button",
+"name": "English"
+},
+{
+"role": "text_field",
+"name": "Search Input"
+},
+{
+"role": "button",
+"name": "Search"
+},
+{
+"role": "button",
+"name": "Health topics"
+},
+{
+"role": "button",
+"name": "Countries"
+},
+{
+"role": "button",
+"name": "Newsroom"
+},
+{
+"role": "button",
+"name": "Emergencies"
+},
+{
+"role": "button",
+"name": "Data"
+},
+{
+"role": "button",
+"name": "About WHO"
+},
+{
+"role": "link",
+"name": "Read more"
+},
+{
+"role": "link",
+"name": "All →"
+},
+{
+"role": "link",
+"name": "Update to COVID-19 vaccine composition"
+},
+{
+"role": "link",
+"name": "IPC South Sudan food insecurity and malnutrition analysis"
+},
+{
+"role": "link",
+"name": "Statement by WHO Director-General, Dr Tedros Adhanom Ghebreyesus, after meeting Ugandan Vice President Jessica Alupo"
+},
+{
+"role": "link",
+"name": "WHO chief concludes DR Congo visit with urgent appeal for peace to stop Ebola"
+},
+{
+"role": "button",
+"name": "Search tabs"
+},
+{
+"role": "tab",
+"name": "about:blank"
+},
+{
+"role": "tab",
+"name": "Himalayas - Wikipedia"
+},
+{
+"role": "tab",
+"name": "Welcome to Python.org"
+},
+{
+"role": "tab",
+"name": "The Python standard library — Python 3.15.3 documentation"
+},
+{
+"role": "tab",
+"name": "Hacker News"
+},
+{
+"role": "tab",
+"name": "GitHub - python/cpython: The Python programming language · GitHub"
+},
+{
+"role": "tab",
+"name": "Free eBooks | Project Gutenberg"
+},
+{
+"role": "tab",
+"name": "Welcome to Open Library | Open Library"
+},
+{
+"role": "tab",
+"name": "W3C"
+},
+{
+"role": "tab",
+"name": "NASA"
+},
+{
+"role": "tab",
+"name": "Welcome to GOV.UK"
+},
+{
+"role": "tab",
+"name": "arXiv.org e-Print archive - Memory usage - 33.0 MB"
+},
+{
+"role": "tab",
+"name": "Rust Programming Language"
+},
+{
+"role": "tab",
+"name": "Node.js — Run JavaScript Everywhere"
+},
+{
+"role": "tab",
+"name": "Debian -- The Universal Operating System"
+},
+{
+"role": "tab",
+"name": "The Linux Kernel Archives"
+},
+{
+"role": "tab",
+"name": "PyPI · The Python Package Index"
+},
+{
+"role": "tab",
+"name": "MDN Web Docs"
+},
+{
+"role": "tab",
+"name": "World Health Organization (WHO)"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "button",
+"name": "New Tab"
+}
+]
+},
+{
+"address": "https://archive.org/",
+"controls": [
+{
+"role": "link",
+"name": "Skip to main content"
+},
+{
+"role": "link",
+"name": "Internet Archive"
+},
+{
+"role": "link",
+"name": "Wayback Machine"
+},
+{
+"role": "link",
+"name": "Texts"
+},
+{
+"role": "link",
+"name": "Video"
+},
+{
+"role": "link",
+"name": "Audio"
+},
+{
+"role": "link",
+"name": "Software"
+},
+{
+"role": "link",
+"name": "Images"
+},
+{
+"role": "button",
+"name": "Toggle login menu"
+},
+{
+"role": "link",
+"name": "SIGN UP"
+},
+{
+"role": "link",
+"name": "LOG IN"
+},
+{
+"role": "link",
+"name": "Upload"
+},
+{
+"role": "link",
+"name": "ABOUT"
+},
+{
+"role": "link",
+"name": "BLOG"
+},
+{
+"role": "link",
+"name": "EVENTS"
+},
+{
+"role": "link",
+"name": "PROJECTS"
+},
+{
+"role": "link",
+"name": "HELP"
+},
+{
+"role": "link",
+"name": "DONATE"
+},
+{
+"role": "link",
+"name": "CONTACT"
+},
+{
+"role": "link",
+"name": "JOBS"
+},
+{
+"role": "link",
+"name": "VOLUNTEER"
+},
+{
+"role": "button",
+"name": "Search tabs"
+},
+{
+"role": "tab",
+"name": "about:blank"
+},
+{
+"role": "tab",
+"name": "Himalayas - Wikipedia"
+},
+{
+"role": "tab",
+"name": "Welcome to Python.org"
+},
+{
+"role": "tab",
+"name": "The Python standard library — Python 3.15.3 documentation"
+},
+{
+"role": "tab",
+"name": "Hacker News"
+},
+{
+"role": "tab",
+"name": "GitHub - python/cpython: The Python programming language · GitHub"
+},
+{
+"role": "tab",
+"name": "Free eBooks | Project Gutenberg"
+},
+{
+"role": "tab",
+"name": "Welcome to Open Library | Open Library"
+},
+{
+"role": "tab",
+"name": "W3C"
+},
+{
+"role": "tab",
+"name": "NASA"
+},
+{
+"role": "tab",
+"name": "Welcome to GOV.UK"
+},
+{
+"role": "tab",
+"name": "arXiv.org e-Print archive - Memory usage - 33.0 MB"
+},
+{
+"role": "tab",
+"name": "Rust Programming Language"
+},
+{
+"role": "tab",
+"name": "Node.js — Run JavaScript Everywhere"
+},
+{
+"role": "tab",
+"name": "Debian -- The Universal Operating System"
+},
+{
+"role": "tab",
+"name": "The Linux Kernel Archives"
+},
+{
+"role": "tab",
+"name": "PyPI · The Python Package Index"
+},
+{
+"role": "tab",
+"name": "MDN Web Docs"
+},
+{
+"role": "tab",
+"name": "World Health Organization (WHO)"
+},
+{
+"role": "tab",
+"name": "Internet Archive: Digital Library of Free & Borrowable Texts, Movies, Music & Wayback Machine"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "button",
+"name": "New Tab"
+}
+]
+},
+{
+"address": "https://www.postgresql.org/",
+"controls": [
+{
+"role": "link",
+"name": "PostgreSQL Elephant Logo"
+},
+{
+"role": "link",
+"name": "Home"
+},
+{
+"role": "link",
+"name": "About"
+},
+{
+"role": "link",
+"name": "Download"
+},
+{
+"role": "link",
+"name": "Documentation"
+},
+{
+"role": "link",
+"name": "Community"
+},
+{
+"role": "link",
+"name": "Developers"
+},
+{
+"role": "link",
+"name": "Support"
+},
+{
+"role": "link",
+"name": "Donate"
+},
+{
+"role": "link",
+"name": "Your account"
+},
+{
+"role": "button",
+"name": ""
+},
+{
+"role": "button",
+"name": ""
+},
+{
+"role": "link",
+"name": "PostgreSQL 19 Released!"
+},
+{
+"role": "button",
+"name": "Download"
+},
+{
+"role": "button",
+"name": "New to PostgreSQL?"
+},
+{
+"role": "link",
+"name": "install"
+},
+{
+"role": "link",
+"name": "use"
+},
+{
+"role": "link",
+"name": "official documentation"
+},
+{
+"role": "link",
+"name": "open source community"
+},
+{
+"role": "link",
+"name": "PostgreSQL 19 Released!"
+},
+{
+"role": "link",
+"name": "PostgreSQL 19"
+},
+{
+"role": "button",
+"name": "Search tabs"
+},
+{
+"role": "tab",
+"name": "about:blank"
+},
+{
+"role": "tab",
+"name": "Himalayas - Wikipedia"
+},
+{
+"role": "tab",
+"name": "Welcome to Python.org"
+},
+{
+"role": "tab",
+"name": "The Python standard library — Python 3.15.3 documentation"
+},
+{
+"role": "tab",
+"name": "Hacker News"
+},
+{
+"role": "tab",
+"name": "GitHub - python/cpython: The Python programming language · GitHub"
+},
+{
+"role": "tab",
+"name": "Free eBooks | Project Gutenberg"
+},
+{
+"role": "tab",
+"name": "Welcome to Open Library | Open Library"
+},
+{
+"role": "tab",
+"name": "W3C"
+},
+{
+"role": "tab",
+"name": "NASA"
+},
+{
+"role": "tab",
+"name": "Welcome to GOV.UK"
+},
+{
+"role": "tab",
+"name": "arXiv.org e-Print archive - Memory usage - 33.0 MB"
+},
+{
+"role": "tab",
+"name": "Rust Programming Language"
+},
+{
+"role": "tab",
+"name": "Node.js — Run JavaScript Everywhere"
+},
+{
+"role": "tab",
+"name": "Debian -- The Universal Operating System"
+},
+{
+"role": "tab",
+"name": "The Linux Kernel Archives"
+},
+{
+"role": "tab",
+"name": "PyPI · The Python Package Index"
+},
+{
+"role": "tab",
+"name": "MDN Web Docs"
+},
+{
+"role": "tab",
+"name": "World Health Organization (WHO)"
+},
+{
+"role": "tab",
+"name": "Internet Archive: Digital Library of Free & Borrowable Texts, Movies, Music & Wayback Machine"
+},
+{
+"role": "tab",
+"name": "PostgreSQL: The world's most advanced open source database"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "button",
+"name": "New Tab"
+}
+]
+},
+{
+"address": "https://creativecommons.org/",
+"controls": [
+{
+"role": "link",
+"name": "Creative Commons"
+},
+{
+"role": "link",
+"name": "Who We Are"
+},
+{
+"role": "link",
+"name": "What We Do"
+},
+{
+"role": "link",
+"name": "Blog"
+},
+{
+"role": "link",
+"name": "Support Us"
+},
+{
+"role": "button",
+"name": "expand search"
+},
+{
+"role": "link",
+"name": "Donate"
+},
+{
+"role": "link",
+"name": "Nine Inch Nails Corona Capital Mexico"
+},
+{
+"role": "link",
+"name": "CC0 1.0"
+},
+{
+"role": "button",
+"name": "Search tabs"
+},
+{
+"role": "tab",
+"name": "about:blank"
+},
+{
+"role": "tab",
+"name": "Himalayas - Wikipedia"
+},
+{
+"role": "tab",
+"name": "Welcome to Python.org"
+},
+{
+"role": "tab",
+"name": "The Python standard library — Python 3.15.3 documentation"
+},
+{
+"role": "tab",
+"name": "Hacker News"
+},
+{
+"role": "tab",
+"name": "GitHub - python/cpython: The Python programming language · GitHub"
+},
+{
+"role": "tab",
+"name": "Free eBooks | Project Gutenberg"
+},
+{
+"role": "tab",
+"name": "Welcome to Open Library | Open Library"
+},
+{
+"role": "tab",
+"name": "W3C"
+},
+{
+"role": "tab",
+"name": "NASA"
+},
+{
+"role": "tab",
+"name": "Welcome to GOV.UK"
+},
+{
+"role": "tab",
+"name": "arXiv.org e-Print archive - Memory usage - 33.0 MB"
+},
+{
+"role": "tab",
+"name": "Rust Programming Language"
+},
+{
+"role": "tab",
+"name": "Node.js — Run JavaScript Everywhere"
+},
+{
+"role": "tab",
+"name": "Debian -- The Universal Operating System"
+},
+{
+"role": "tab",
+"name": "The Linux Kernel Archives"
+},
+{
+"role": "tab",
+"name": "PyPI · The Python Package Index"
+},
+{
+"role": "tab",
+"name": "MDN Web Docs"
+},
+{
+"role": "tab",
+"name": "World Health Organization (WHO)"
+},
+{
+"role": "tab",
+"name": "Internet Archive: Digital Library of Free & Borrowable Texts, Movies, Music & Wayback Machine"
+},
+{
+"role": "tab",
+"name": "PostgreSQL: The world's most advanced open source database"
+},
+{
+"role": "tab",
+"name": "Building tools for shared knowledge - Creative Commons"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "button",
+"name": "New Tab"
+}
+]
+},
+{
+"address": "https://www.sqlite.org/index.html",
+"controls": [
+{
+"role": "link",
+"name": "SQLite"
+},
+{
+"role": "link",
+"name": "Home"
+},
+{
+"role": "link",
+"name": "About"
+},
+{
+"role": "link",
+"name": "Documentation"
+},
+{
+"role": "link",
+"name": "Download"
+},
+{
+"role": "link",
+"name": "License"
+},
+{
+"role": "link",
+"name": "Support"
+},
+{
+"role": "link",
+"name": "Purchase"
+},
+{
+"role": "link",
+"name": "Search"
+},
+{
+"role": "button",
+"name": "Search tabs"
+},
+{
+"role": "tab",
+"name": "about:blank"
+},
+{
+"role": "tab",
+"name": "Himalayas - Wikipedia"
+},
+{
+"role": "tab",
+"name": "Welcome to Python.org"
+},
+{
+"role": "tab",
+"name": "The Python standard library — Python 3.15.3 documentation"
+},
+{
+"role": "tab",
+"name": "Hacker News"
+},
+{
+"role": "tab",
+"name": "GitHub - python/cpython: The Python programming language · GitHub"
+},
+{
+"role": "tab",
+"name": "Free eBooks | Project Gutenberg"
+},
+{
+"role": "tab",
+"name": "Welcome to Open Library | Open Library"
+},
+{
+"role": "tab",
+"name": "W3C"
+},
+{
+"role": "tab",
+"name": "NASA"
+},
+{
+"role": "tab",
+"name": "Welcome to GOV.UK"
+},
+{
+"role": "tab",
+"name": "arXiv.org e-Print archive - Memory usage - 33.0 MB"
+},
+{
+"role": "tab",
+"name": "Rust Programming Language"
+},
+{
+"role": "tab",
+"name": "Node.js — Run JavaScript Everywhere"
+},
+{
+"role": "tab",
+"name": "Debian -- The Universal Operating System"
+},
+{
+"role": "tab",
+"name": "The Linux Kernel Archives"
+},
+{
+"role": "tab",
+"name": "PyPI · The Python Package Index"
+},
+{
+"role": "tab",
+"name": "MDN Web Docs"
+},
+{
+"role": "tab",
+"name": "World Health Organization (WHO)"
+},
+{
+"role": "tab",
+"name": "Internet Archive: Digital Library of Free & Borrowable Texts, Movies, Music & Wayback Machine"
+},
+{
+"role": "tab",
+"name": "PostgreSQL: The world's most advanced open source database"
+},
+{
+"role": "tab",
+"name": "Building tools for shared knowledge - Creative Commons"
+},
+{
+"role": "tab",
+"name": "SQLite Home Page"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "button",
+"name": "New Tab"
+}
+]
+},
+{
+"address": "https://www.un.org/en/",
+"controls": [
+{
+"role": "link",
+"name": "Skip to main content"
+},
+{
+"role": "link",
+"name": " Welcome to the United Nations"
+},
+{
+"role": "link",
+"name": "UN logo"
+},
+{
+"role": "link",
+"name": "Peace, dignity and equality on a healthy planet"
+},
+{
+"role": "text_field",
+"name": "Enter the terms you wish to search for."
+},
+{
+"role": "button",
+"name": "SUBMIT SEARCH"
+},
+{
+"role": "link",
+"name": "A-Z Site Index"
+},
+{
+"role": "button",
+"name": "About Us »"
+},
+{
+"role": "button",
+"name": "Our Work »"
+},
+{
+"role": "button",
+"name": "Events and News"
+},
+{
+"role": "button",
+"name": "Get Involved"
+},
+{
+"role": "button",
+"name": "The UN Pulse"
+},
+{
+"role": "link",
+"name": "A crowd of people wearing surgical masks walks through downtown Bangkok."
+},
+{
+"role": "link",
+"name": "HEALTH"
+},
+{
+"role": "link",
+"name": "Action to stop future outbreaks"
+},
+{
+"role": "link",
+"name": "pandemic preparedness"
+},
+{
+"role": "link",
+"name": "International Day of Epidemic Preparedness"
+},
+{
+"role": "button",
+"name": "Search tabs"
+},
+{
+"role": "tab",
+"name": "about:blank"
+},
+{
+"role": "tab",
+"name": "Himalayas - Wikipedia"
+},
+{
+"role": "tab",
+"name": "Welcome to Python.org"
+},
+{
+"role": "tab",
+"name": "The Python standard library — Python 3.15.3 documentation"
+},
+{
+"role": "tab",
+"name": "Hacker News"
+},
+{
+"role": "tab",
+"name": "GitHub - python/cpython: The Python programming language · GitHub"
+},
+{
+"role": "tab",
+"name": "Free eBooks | Project Gutenberg"
+},
+{
+"role": "tab",
+"name": "Welcome to Open Library | Open Library"
+},
+{
+"role": "tab",
+"name": "W3C"
+},
+{
+"role": "tab",
+"name": "NASA"
+},
+{
+"role": "tab",
+"name": "Welcome to GOV.UK"
+},
+{
+"role": "tab",
+"name": "arXiv.org e-Print archive - Memory usage - 33.0 MB"
+},
+{
+"role": "tab",
+"name": "Rust Programming Language"
+},
+{
+"role": "tab",
+"name": "Node.js — Run JavaScript Everywhere"
+},
+{
+"role": "tab",
+"name": "Debian -- The Universal Operating System"
+},
+{
+"role": "tab",
+"name": "The Linux Kernel Archives"
+},
+{
+"role": "tab",
+"name": "PyPI · The Python Package Index"
+},
+{
+"role": "tab",
+"name": "MDN Web Docs"
+},
+{
+"role": "tab",
+"name": "World Health Organization (WHO)"
+},
+{
+"role": "tab",
+"name": "Internet Archive: Digital Library of Free & Borrowable Texts, Movies, Music & Wayback Machine"
+},
+{
+"role": "tab",
+"name": "PostgreSQL: The world's most advanced open source database"
+},
+{
+"role": "tab",
+"name": "Building tools for shared knowledge - Creative Commons"
+},
+{
+"role": "tab",
+"name": "SQLite Home Page"
+},
+{
+"role": "tab",
+"name": "United Nations | Peace, dignity and equality on a healthy planet"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "button",
+"name": "New Tab"
+}
+]
+},
+{
+"address": "https://go.dev/",
+"controls": [
+{
+"role": "link",
+"name": "Go"
+},
+{
+"role": "link",
+"name": "Skip to main content"
+},
+{
+"role": "link",
+"name": "Why Go"
+},
+{
+"role": "link",
+"name": "Learn"
+},
+{
+"role": "link",
+"name": "Docs"
+},
+{
+"role": "link",
+"name": "Packages"
+},
+{
+"role": "link",
+"name": "Community"
+},
+{
+"role": "link",
+"name": "Go."
+},
+{
+"role": "button",
+"name": "Get Started"
+},
+{
+"role": "button",
+"name": "Download"
+},
+{
+"role": "link",
+"name": "Windows 64-bit"
+},
+{
+"role": "link",
+"name": "macOS"
+},
+{
+"role": "link",
+"name": "Linux"
+},
+{
+"role": "link",
+"name": "more"
+},
+{
+"role": "link",
+"name": "Learn more."
+},
+{
+"role": "link",
+"name": "View all stories"
+},
+{
+"role": "link",
+"name": "View CaseStudy of Google, (opens in new window)"
+},
+{
+"role": "link",
+"name": "View CaseStudy of PayPal, (opens in new window)"
+},
+{
+"role": "link",
+"name": "View CaseStudy of American Express, (opens in new window)"
+},
+{
+"role": "link",
+"name": "View CaseStudy of MercadoLibre, (opens in new window)"
+},
+{
+"role": "link",
+"name": "View CaseStudy of Bitly, (opens in new window)"
+},
+{
+"role": "link",
+"name": "View CaseStudy of Capital One, (opens in new window)"
+},
+{
+"role": "link",
+"name": "View CaseStudy of Cockroach Labs, (opens in new window)"
+},
+{
+"role": "link",
+"name": "View CaseStudy of Dropbox, (opens in new window)"
+},
+{
+"role": "link",
+"name": "View CaseStudy of Cloudflare, (opens in new window)"
+},
+{
+"role": "link",
+"name": "View CaseStudy of Facebook, (opens in new window)"
+},
+{
+"role": "link",
+"name": "View CaseStudy of Microsoft, (opens in new window)"
+},
+{
+"role": "link",
+"name": "View CaseStudy of Wildlife Studios, (opens in new window)"
+},
+{
+"role": "link",
+"name": "Learn more."
+},
+{
+"role": "button",
+"name": "Okay"
+},
+{
+"role": "button",
+"name": "Search tabs"
+},
+{
+"role": "tab",
+"name": "about:blank"
+},
+{
+"role": "tab",
+"name": "Himalayas - Wikipedia"
+},
+{
+"role": "tab",
+"name": "Welcome to Python.org"
+},
+{
+"role": "tab",
+"name": "The Python standard library — Python 3.15.3 documentation"
+},
+{
+"role": "tab",
+"name": "Hacker News"
+},
+{
+"role": "tab",
+"name": "GitHub - python/cpython: The Python programming language · GitHub"
+},
+{
+"role": "tab",
+"name": "Free eBooks | Project Gutenberg"
+},
+{
+"role": "tab",
+"name": "Welcome to Open Library | Open Library"
+},
+{
+"role": "tab",
+"name": "W3C"
+},
+{
+"role": "tab",
+"name": "NASA"
+},
+{
+"role": "tab",
+"name": "Welcome to GOV.UK"
+},
+{
+"role": "tab",
+"name": "arXiv.org e-Print archive - Memory usage - 33.0 MB"
+},
+{
+"role": "tab",
+"name": "Rust Programming Language"
+},
+{
+"role": "tab",
+"name": "Node.js — Run JavaScript Everywhere"
+},
+{
+"role": "tab",
+"name": "Debian -- The Universal Operating System"
+},
+{
+"role": "tab",
+"name": "The Linux Kernel Archives"
+},
+{
+"role": "tab",
+"name": "PyPI · The Python Package Index"
+},
+{
+"role": "tab",
+"name": "MDN Web Docs"
+},
+{
+"role": "tab",
+"name": "World Health Organization (WHO)"
+},
+{
+"role": "tab",
+"name": "Internet Archive: Digital Library of Free & Borrowable Texts, Movies, Music & Wayback Machine"
+},
+{
+"role": "tab",
+"name": "PostgreSQL: The world's most advanced open source database"
+},
+{
+"role": "tab",
+"name": "Building tools for shared knowledge - Creative Commons"
+},
+{
+"role": "tab",
+"name": "SQLite Home Page"
+},
+{
+"role": "tab",
+"name": "United Nations | Peace, dignity and equality on a healthy planet"
+},
+{
+"role": "tab",
+"name": "The Go Programming Language"
+},
+{
+"role": "button",
+"name": "Close tab"
+},
+{
+"role": "button",
+"name": "New Tab"
+}
+]
+}
+]
+}

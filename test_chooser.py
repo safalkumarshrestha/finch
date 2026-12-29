@@ -5,7 +5,7 @@ from types import SimpleNamespace as NS
 
 import chooser
 from assistant import Session
-from practice import KINDS, PageTask, new_task
+from practice import KINDS, PAGES, LinkTask, PageTask, new_task
 
 
 def average(key, make=new_task, **options):
@@ -34,6 +34,17 @@ class Practice(unittest.TestCase):
         press('Close')                      # now it is the window's
         self.assertTrue(task.damaged())
         self.assertEqual(task.best(), chooser.FINISH)
+
+    def test_links_on_copies_of_real_pages(self):
+        self.assertFalse({p['address'] for p in PAGES['train']} & {p['address'] for p in PAGES['test']})
+        for seed in range(60):
+            task = LinkTask(random.Random(seed))
+            self.assertIn(task.target, task.text)
+            self.assertTrue(chooser.attempt(task, random.Random(seed), skill=1)['success'], task.text)
+            task = LinkTask(random.Random(seed))
+            other = next(c for c in task.look('website')['controls'] if c['role'] == 'link' and c['name'] != task.target)
+            task.act('website', other, 'press', '')
+            self.assertFalse(task.done())       # the wrong link cannot be made good by pressing the right one later
 
     def test_damage_is_noticed(self):
         task = new_task('contacts', 'add', random.Random(1))
@@ -84,6 +95,11 @@ class Learning(unittest.TestCase):
         old, new = (chooser.train(apps, skill=.8, attempts=6000, make=make) for make in (new_task, PageTask))
         self.assertGreater(average('success', page, chooser=new, skill=.8), average('success', page, chooser=old, skill=.8) + .1)
         self.assertLess(average('damaged', page, chooser=new, skill=.8), .1)
+
+    def test_learns_to_follow_links_without_a_planner(self):
+        model = chooser.train(['contacts'], attempts=800, make=lambda app, kind, rng: LinkTask(rng))
+        rows = [chooser.attempt(LinkTask(rng, 'test'), rng, model, ask='never')['success'] for rng in map(random.Random, range(100))]
+        self.assertGreater(sum(rows), 70)
 
     def test_starts_by_trusting_the_planner(self):
         self.assertEqual(average('success', chooser=chooser.Chooser(), skill=.8), average('success', skill=.8))

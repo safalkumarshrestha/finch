@@ -4,7 +4,7 @@ Neither Claude nor the text on screen is trusted. Every rule is checked here, ri
 acting. The windows (desktop), the model (think) and the person (ask) are passed in, so the
 rules can be tested without real apps, an account or anyone at the keyboard.
 
-desktop needs five methods:
+desktop needs seven methods:
     apps() -> names of open apps
     open(app)
     open_page(app, address) -> True if the browser shows that site, None if it could not be checked
@@ -12,6 +12,8 @@ desktop needs five methods:
                  optional options, optional secret)])
                  raises LookupError if there is no window, TimeoutError if it does not answer
     act(app, control, action, value)          raises LookupError if nothing was done
+    find(app, words) -> [(role, name), ...] and brings the first into view
+    scroll(app, 'up' or 'down') -> False if it cannot go further
 """
 import re
 from time import sleep
@@ -73,7 +75,10 @@ TOOLS = [
           apps=dict(type='array', items=_text, description='Every app the task needs, such as notepad or excel.'),
           steps=dict(type='array', items=_text, description='Short plain steps.'),
           result=dict(type='string', description='What will be different when the task is done.')),
-    _tool('look', "List an app's visible controls: number, type, name and value.", app=_text),
+    _tool('look', "List an app's visible controls: number, type, name and value. Long pages list only the part on screen, so use "
+                  'find to jump straight to something by name. Scroll only to read on.',
+          app=_text, find=dict(type='string', description='A word or name to look for in the whole window, or empty.'),
+          scroll=dict(type='string', enum=['none', 'down', 'up'])),
     _tool('act', 'Use one control from the latest list. press: buttons, links, menus, tabs, items '
                  '(the first press selects an item, the next one opens it). '
                  'type: replaces all the text in a field. choose: picks a dropdown option by its exact name. '
@@ -239,10 +244,25 @@ class Session:
         self.allowed, self.plan = names, text
         return 'Approved.'
 
-    def look(self, app):
-        name = self._app(app)
+    def look(self, app, find='', scroll='none'):
+        name, said = self._app(app), ''
         view, controls = self._view(name)
+        if find or scroll != 'none':        # after the first read, so that a window Finch must not use is never touched
+            try:
+                if find:
+                    hits = self.desktop.find(name, find)
+                    said = f'{len(hits)} found: ' + ', '.join(f'{role} "{_short(n, 80)}"' for role, n in hits[:10]) if hits else (
+                        'Nothing in this window is called that.')
+                else:
+                    said = f'Scrolled {scroll}.' if self.desktop.scroll(name, scroll) else 'It cannot scroll further that way.'
+            except Exception as e:
+                raise Failed(f'Could not move through {app}: {e}') from e
+            view, controls = self._view(name)
         self.seen[name] = controls
+        return (said and said + '\n') + self._list(view, controls)
+
+    @staticmethod
+    def _list(view, controls):
         listed = _listed(controls)
         lines = [_line(n, controls[n]) for n in listed[:MAX_CONTROLS]]
         if len(listed) > MAX_CONTROLS:
@@ -298,7 +318,11 @@ class Session:
                 }.get(action, f'Set "{shown["name"]}" to {value} in {app}')
 
         def current():
+            nonlocal control
             view, controls = self._view(name)
+            alike = lambda some: [n for n, x in some.items() if (x['role'], x['name']) == (shown['role'], shown['name'])]
+            if control not in controls and shown['name'] and len(alike(self.known[name])) == len(alike(controls)) == 1:
+                control = alike(controls)[0]        # the page swapped it for an identical one, as search boxes often do
             c = controls.get(control)
             if c is None or (c['role'], c['name']) != (shown['role'], shown['name']) or not c.get('enabled', True):
                 raise Refused('That control has changed or is not available. Use look.')
@@ -324,9 +348,18 @@ class Session:
             raise Stop('You pressed Stop.')
         self._count()
         try:
-            self.desktop.act(name, target, action, value)
+            try:
+                self.desktop.act(name, target, action, value)
+            except LookupError:         # nothing was done, because it changed at that very moment
+                self.wait(.5)
+                view, before, target, again = current()
+                if again != risk:
+                    raise
+                self.desktop.act(name, target, action, value)
         except LookupError as e:
             raise Refused(f'Nothing was done: {e}') from e
+        except Refused:
+            raise
         except Exception as e:
             self._note(what, False)
             raise Failed(f'It may or may not have happened: {e}. Use look before anything else.') from e
@@ -358,7 +391,8 @@ class Session:
                 return 'Done. The window has closed.'
             good = _matches(action, value, after[number]) if number in after else None
             hidden = after.keys() - _listed(after)
-            changes = [f'gone: {n}' for n in before if n not in after]
+            gone = [n for n in before if n not in after]
+            changes = [f'gone: {n}' for n in gone]
             changes += [('new: ' if n not in before else 'changed: ') + _line(n, c)
                         for n, c in after.items() if n not in hidden and (n not in before or _line(n, c) != _line(n, before[n]))]
             if view['title'] != title:
@@ -367,6 +401,15 @@ class Session:
                 break
         self.seen[name] = after
         self._note(what, True if good is None and changes else good)
+        if view['title'] != title and len(gone) > len(before) / 2:      # another page, so what left the old one says nothing
+            for _ in range(8):                      # and it may still be arriving
+                self.wait(.4)
+                size = len(after)
+                view, after = self._view(name)
+                if len(after) == size:
+                    break
+            self.seen[name] = after
+            changes = ['Window is now: ' + view['title'], self._list(view, after)]
         listed = '\n'.join(changes[:MAX_CONTROLS])
         if len(changes) > MAX_CONTROLS:
             listed += f'\n[{len(changes) - MAX_CONTROLS} more changes, use look]'

@@ -134,7 +134,8 @@ def run_step(action,content,home):
     elif action==NOTE and content:
         folder = home/"Notes"
         folder.mkdir(parents=True,exist_ok=True)
-        path = folder/(datetime.now().strftime('%Y%m%d-%H%M%S-%f')+'.txt')
+        while (path := folder/(datetime.now().strftime('%Y%m%d-%H%M%S-%f')+'.txt')).exists():
+            pass            # another note was saved at this very instant, so wait for the clock to move on
         with path.open('x',encoding='utf-8') as f:
             f.write(content)
         return str(path)

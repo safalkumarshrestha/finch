@@ -58,6 +58,16 @@ class Desktop:
         w = self.windows[app]
         return dict(w, controls=[dict(c) for c in w['controls']])
 
+    def find(self, app, words):
+        """Long pages: controls marked 'below' only show up once they are found."""
+        hits = [c for c in self.windows[app]['below'] if words.lower() in c['name'].lower()]
+        self.windows[app]['controls'] += hits
+        return [(c['role'], c['name']) for c in hits]
+
+    def scroll(self, app, direction):
+        self.done.append(('scroll', direction))
+        return direction == 'down'
+
     def act(self, app, target, action, value):
         self.done.append((action, target['name'], value))
         if action != 'press' and self.obey:
@@ -366,6 +376,35 @@ class Together(Helper):
         self.assertEqual(self.fill(d, FINISH)[0], False)
         self.assertEqual(len(self.sent), 3)
 
+    def test_a_button_the_page_swapped_for_an_identical_one_is_still_that_button(self):
+        def swap(*new):
+            d.windows['mail']['controls'][2:] = new
+        for new, pressed in (([control('z', 'button', 'Next')], True), ([control('z', 'button', 'Next'), control('y', 'button', 'Next')], False),
+                             ([control('z', 'link', 'Next')], False), ([control('z', 'button', 'Next page')], False)):
+            d = self.form(Next=lambda: d.windows['mail']['controls'].pop())
+            d.effects['Subject'] = lambda: swap(*new)
+            self.assertEqual(self.fill(d, FINISH)[0], pressed, new)
+            self.assertEqual(('press', 'Next', '') in d.done, pressed)
+
+    def test_a_swap_at_the_last_moment_is_tried_once_more(self):
+        for times, pressed in ((1, True), (9, False)):
+            d, real, left = self.form(), Desktop.act, [times]
+
+            def act_late(app, target, action, value):
+                if action == 'press' and left[0]:
+                    left[0] -= 1
+                    raise LookupError('the control has changed or gone')
+                real(d, app, target, action, value)
+            d.act = act_late
+            self.assertEqual(self.fill(d, FINISH)[0], pressed)
+            self.assertEqual(d.done.count(('press', 'Next', '')), int(pressed))
+
+    def test_a_swapped_risky_button_still_asks(self):
+        d = Desktop(mail=[control('a', 'text_field', 'To', ''), control('b', 'button', 'Send')])
+        d.effects['To'] = lambda: d.windows['mail']['controls'].__setitem__(1, control('z', 'button', 'Send'))
+        self.go(d, plan('mail'), together(act('mail', 1, 'type', 'Sam'), act('mail', 2)), FINISH, answer=lambda kind, text: kind == 'plan')
+        self.assertEqual((self.kinds(), d.done), (['plan', 'risky'], [('type', 'To', 'Sam')]))
+
     def test_unsaved_marks_and_counts_in_a_title_are_not_surprises(self):
         d = self.form()
         d.windows['mail']['title'] = 'Inbox (3)'
@@ -393,6 +432,39 @@ class Together(Helper):
         self.go(d, plan('edge'), call('open_app', app='edge'), call('open_page', app='edge', address='https://example.com/'), FINISH)
         self.assertNotIn('Private inbox', self.sent[2])
         self.assertIn('Private inbox', self.sent[3])            # the page now on screen
+
+
+class LongPages(Helper):
+    def article(self):
+        d = Desktop(edge=[control('a', 'link', 'Home')])
+        d.windows['edge']['below'] = [control('b', 'link', 'Mount Everest'), control('c', 'text', 'Everest facts')]
+        d.effects['Mount Everest'] = lambda: d.windows['edge'].update(title='Mount Everest', controls=[control(n, 'link', f'Fact {n}') for n in range(40)])
+        return d
+
+    def test_find_lists_what_is_further_down(self):
+        d = self.article()
+        self.assertTrue(self.go(d, plan('edge'), call('look', app='edge', find='everest', scroll='none'), act('edge', 2), FINISH)[0])
+        self.assertIn('link \\"Mount Everest\\", text \\"Everest facts\\"', self.sent[2])
+        self.assertEqual(d.done, [('press', 'Mount Everest', '')])
+
+    def test_nothing_found_or_no_further_to_scroll_is_said_plainly(self):
+        self.go(self.article(), plan('edge'), call('look', app='edge', find='zebra', scroll='none'), call('look', app='edge', find='', scroll='up'), FINISH)
+        self.assertIn('Nothing in this window is called that', self.sent[2])
+        self.assertIn('cannot scroll further', self.sent[3])
+
+    def test_blocked_windows_are_not_searched_or_scrolled(self):
+        d = Desktop(edge=[])
+        d.windows['edge'].update(title='Windows Security', below=[control('b', 'link', 'Key')])
+        self.go(d, plan('edge'), call('look', app='edge', find='key', scroll='none'), call('look', app='edge', find='', scroll='down'), FINISH)
+        self.assertEqual(d.done, [])
+        self.assertNotIn('link', ''.join(self.sent[1:]).split('Finch never uses that window')[1])
+
+    def test_a_new_page_is_listed_once_without_the_old_one(self):
+        self.go(self.article(), plan('edge'), call('look', app='edge', find='everest', scroll='none'), act('edge', 2), FINISH)
+        last = self.sent[3].split('Window is now: Mount Everest')[1]
+        self.assertIn('Fact 39', last)
+        self.assertNotIn('gone:', last)
+        self.assertNotIn('new:', last)
 
 
 class Simple(unittest.TestCase):

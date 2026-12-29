@@ -40,7 +40,8 @@ image, and makes its decisions with reinforcement learning (RL).
 2. **Approve.** You see the plan and choose Start or Cancel.
 3. **Work.** Finch shows Claude the app as soon as the plan is approved. Claude puts every step it can already decide into
    one reply, and Finch runs them one at a time. It uses only these tools:
-   - `look`: list a window's controls with their names, types and values
+   - `look`: list a window's controls with their names, types and values. On a long page it can find something by name
+     anywhere and jump to it, or scroll
    - `act`: press, type, choose, switch or slide one listed control
    - `open_app`: start an installed app
    - `open_page`: open a web address in a browser. You see the full address first, in the plan or as a question
@@ -96,26 +97,28 @@ Claude would make. The gain with the real Claude has to be measured. RL alone da
 
 ### Practice on web pages, in private Edge windows
 
-`python practice_browser.py` turns the practice apps into web pages served from this PC and opens them in private Edge windows
-with an empty temporary profile. Finch sees only those windows. They close and the profile is deleted at the end. The
-windows come to the front when a dropdown opens, so it is best run when you are not typing.
+RL trained on bare apps could not cope with the links, search boxes and window buttons around a task on a web page. In a real
+private browser it finished 65% with 34% damage, no better than the planner alone. After practising on copies of pages it
+finished 97% with no damage (about 90 tasks each, made-up pages). Practising in the browser itself added nothing
+measurable and is far slower, so copies do the teaching and the browser is for the exam.
 
-Real pages have links, search boxes and window buttons around the task, and the RL trained on bare apps could not cope.
-Edge needs about 0.2 s to show each change, so most practice uses fast copies of the pages (`practice.PageTask`).
-Exam on the three held-back apps, with page words never seen in practice and a planner that is right 80% first time:
+`pages.json` holds the names of the buttons, links and fields on 24 real public pages, each visited once without an account:
+16 to practise on and 8 for the exam. `python practice_browser.py` trains and sits the exam, about 8 minutes. Add `exam`
+for the exam only. Live practice may only follow plain links: no buttons, typing, downloads or risky words. The private
+windows use an empty temporary profile that is deleted at the end.
 
-| | Real browser (87 to 90 tasks) | Damage | Fast copies (2,700 tasks) | Damage | Planner calls |
-|---|---|---|---|---|---|
-| Planner alone | 62% finished | 30% | 69% finished | 25% | 5.2 |
-| RL trained on bare apps | 65% | 34% | 60% | 39% | 8.6 |
-| RL trained on pages | 97% | 0% | 94% | 1.6% | 5.7 |
-| RL trained on pages, asks when unsure | 95% | 0% | 94% | 1.7% | 4.6 |
-| RL alone | not tried | | 40% | 5.7% | 0 |
+Exam on the 8 websites never practised on, planner right 80% first time:
 
-In the real browser, 9 of 450 exam tasks were lost because a window did not answer, and are not counted. The model asking
-when unsure had also practised 244 tasks in the real browser. That made no difference that could be measured (95% against
-97%), so the fast copies did the teaching and the browser showed that it carries over. The result is saved in
-`chooser.json`. The assistant does not use it yet.
+| | Forms (360, copies) | Links (360, copies) | Links on the live sites (38 to 40) | Planner calls, live |
+|---|---|---|---|---|
+| Planner alone | 91% finished, 9% damage | 89% | 90% | 2.4 |
+| RL + planner every step | 99%, 0.6% | 94% | not tried | |
+| RL, asks when unsure | 98%, 0.3% | 93% | 84% | 2.1 |
+| RL alone | 4% | 83% | 65% | 0 |
+
+**On the live sites RL did not beat the planner.** 84% against 90% is within chance for so few tasks, but there is no sign of
+a gain. Copies of 16 pages are too few to cover the variety of real ones. Next: many more pages, then a new exam on
+websites not used so far. The assistant does not use the chooser yet.
 
 Recordings are off unless you tick the box. They stay in `.finch/recordings` in your user folder: `steps.jsonl` (what was on
 screen, the action, the result) and one picture per step, with password fields painted over.
@@ -150,7 +153,10 @@ screen, the action, the result) and one picture per step, with password fields p
    Left: try it with your own voice and microphone. English only for now.
 6. List the old features this replaces, and remove only the ones you agree to.
 
-Known limits today: only what is visible is listed (no scrolling yet), and Word's page can be read but not typed in.
+Tried on six real public websites in a private window, with a person planning: 7 of 7 small tasks finished, 3 or 4 LLM calls each.
+
+Known limits today: Finch cannot press Enter, which some search boxes need. Very long pages take up to 25 seconds. Word's page
+can be read but not typed in.
 
 ## Left to the builder
 

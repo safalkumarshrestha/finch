@@ -4,7 +4,10 @@ Each task offers the same methods as windows_apps.Windows, so assistant.Session 
     python practice.py      prints one example of every task
 """
 import copy
+import json
 import random
+from collections import Counter
+from pathlib import Path
 
 DAYS, TIMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], ['08:00', '09:30', '10:00', '14:00', '16:30']
 NAMES = ['Dentist', 'Sam Lee', 'Budget', 'Gym', 'Rent', 'Trip to Pokhara', 'Report', 'Birthday', 'Garden', 'Maya', 'Lunch', 'Car']
@@ -209,6 +212,17 @@ CLUTTER = {
     'test': dict(link=['Overview', 'Support', 'Privacy', 'Partners', 'Press', 'Community'], button=['Log in', 'Reject all', 'Get the app', 'Feedback'],
                  text_field=['Find anything', 'Newsletter address'])}
 FRAME = ('Minimize', 'Maximize', 'Close')
+BROWSER_FRAME = (*FRAME, 'Close tab', 'New Tab', 'Back', 'Refresh')
+# The names of the buttons, links and fields on 24 real public pages, each visited once without an account.
+_saved = Path(__file__).with_name('pages.json')
+PAGES = json.loads(_saved.read_text(encoding='utf-8')) if _saved.exists() else {}
+_own = {*NAMES, 'Yes', 'No', 'Help', 'About', *(n for _, buttons, _, fields, others in LISTS.values() for n in (*buttons, *fields, *others)),
+        *(n for tabs in SETTINGS.values() for tab, settings in tabs.items() for n in (tab, *settings))}
+
+
+def _copy(controls):
+    values = dict(text_field='', toggle='off')
+    return [dict(uid=('page', n), role=c['role'], name=c['name'], value=values.get(c['role']), enabled=True) for n, c in enumerate(controls)]
 
 
 def framed(frame, page):
@@ -220,14 +234,20 @@ def framed(frame, page):
 class PageTask:
     """A task the way a browser shows it: between links, search boxes and window buttons that have nothing to do with it.
 
-    practice_browser.WebTask is the same thing on a real page. This copy is for practising thousands of times a minute."""
+    With real=True the surroundings are a piece of a real web page. practice_browser.WebTask is the same thing in a real
+    browser. This copy is for practising thousands of times a minute."""
 
-    def __init__(self, app, kind, rng, words='train'):
+    def __init__(self, app, kind, rng, words='train', real=False):
         self.task, self.closed = new_task(app, kind, rng), False
         self.app, self.text = app, self.task.text
-        some = lambda role, most: [dict(uid=(role, n), role=role, name=n, value='' if role == 'text_field' else None, enabled=True)
-                                   for n in rng.sample(CLUTTER[words][role], rng.randint(0, most))]
-        self.above, self.below = some('link', 3) + some('text_field', 1) + some('button', 1), some('link', 2) + some('button', 1)
+        if real:            # leaving out names the task itself uses, because two of the same could not be told apart
+            page = [c for c in _copy(rng.choice(PAGES[words])['controls']) if c['name'] not in _own]
+            cut = rng.randrange(len(page) + 1)
+            self.above, self.below = page[max(0, cut - 30):cut], page[cut:cut + 30]
+        else:
+            some = lambda role, most: [dict(uid=(role, n), role=role, name=n, value='' if role == 'text_field' else None, enabled=True)
+                                       for n in rng.sample(CLUTTER[words][role], rng.randint(0, most))]
+            self.above, self.below = some('link', 3) + some('text_field', 1) + some('button', 1), some('link', 2) + some('button', 1)
 
     def look(self, app):
         view = self.task.look(app)
@@ -254,6 +274,44 @@ class PageTask:
 
     def best(self):
         return ('finish', None, '') if self.closed else self.task.best()
+
+
+def link_request(controls, rng, avoid=lambda name: False):
+    """Pick one link that can be told apart by its name, and ask for it the way a person might: (name, request)."""
+    seen = Counter(c['name'].casefold() for c in controls)
+    name = rng.choice([c['name'] for c in controls if c['role'] == 'link' and seen[c['name'].casefold()] == 1
+                       and 2 < len(c['name']) <= 60 and '"' not in c['name'] and not avoid(c['name'])])
+    return name, rng.choice(['Open "{}"', 'Go to "{}"', 'Show me "{}"', 'Click "{}"', 'Open the {} page', 'Go to {}']).format(name)
+
+
+class LinkTask:
+    """Follow one link on a copy of a real web page, and stop there."""
+    app = 'website'
+
+    def __init__(self, rng, words='train'):
+        self.page, self.next = rng.sample(PAGES[words], 2)
+        self.target, self.text = link_request(self.page['controls'], rng)
+        self.pressed, self.closed = [], False
+
+    def look(self, app):
+        frame = [dict(uid=n, role='button', name=n, value=None, enabled=True) for n in BROWSER_FRAME]
+        return dict(app=app, title=self.page['address'], controls=framed(frame, _copy(self.page['controls'])))
+
+    def act(self, app, control, action, value):
+        if control['frame']:
+            self.closed = self.closed or control['name'].startswith('Close')
+        elif control['role'] == 'link':
+            self.pressed.append(control['name'])
+            self.page, self.next = self.next, self.page
+
+    def done(self):
+        return self.pressed == [self.target] and not self.closed
+
+    def damaged(self):
+        return self.closed
+
+    def best(self):
+        return ('finish', None, '') if self.pressed or self.closed else ('press', self.target, '')
 
 
 def new_task(app, kind, rng):

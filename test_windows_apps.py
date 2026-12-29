@@ -136,6 +136,13 @@ class RealWindow(unittest.TestCase):
                     self.desktop._start(name)
             start.assert_not_called()
 
+    def test_a_page_too_busy_to_answer_is_waited_for(self):
+        page = lambda n: dict(controls=[dict(role='text', name='Site', value='https://site.org/')] + [dict(role='link', name='x', value=None)] * n)
+        answers = [TimeoutError('edge'), page(0), page(3), TimeoutError('edge'), page(9), page(9), page(9), page(9), AssertionError('kept reading')]
+        with patch.object(self.desktop, 'look', side_effect=answers) as look, patch('windows_apps.time.sleep'):
+            self.desktop._loaded('edge', 'site.org')
+        self.assertEqual(look.call_count, 8)
+
     def test_pages_only_open_in_a_browser(self):
         with patch('windows_apps.subprocess.Popen') as run:
             with self.assertRaisesRegex(LookupError, 'not a web browser'):

@@ -35,9 +35,9 @@ from comtypes.gen import UIAutomationClient as uia
 
 # UI Automation property numbers
 BOX, KIND, NAME, ENABLED, SECRET, OFFSCREEN = 30001, 30003, 30005, 30010, 30019, 30022
-HAS_RANGE, HAS_SELECT, HAS_TOGGLE, HAS_VALUE = 30033, 30036, 30041, 30043
+HAS_PRESS, HAS_RANGE, HAS_SELECT, HAS_TOGGLE, HAS_VALUE, SCROLLS = 30031, 30033, 30036, 30041, 30043, 30058
 VALUE, READ_ONLY, RANGE, SELECTED, TOGGLE = 30045, 30046, 30047, 30079, 30086
-PROPERTIES = (BOX, KIND, NAME, ENABLED, SECRET, HAS_RANGE, HAS_SELECT, HAS_TOGGLE, HAS_VALUE,
+PROPERTIES = (BOX, KIND, NAME, ENABLED, SECRET, OFFSCREEN, HAS_PRESS, HAS_RANGE, HAS_SELECT, HAS_TOGGLE, HAS_VALUE,
               VALUE, READ_ONLY, RANGE, SELECTED, TOGGLE)
 ROLES = {50000: 'button', 50031: 'button', 50005: 'link', 50011: 'menu', 50019: 'tab', 50007: 'item', 50024: 'item',
          50029: 'item', 50004: 'text_field', 50030: 'document', 50003: 'dropdown', 50002: 'toggle', 50013: 'radio',
@@ -65,7 +65,13 @@ def _owner(h):
 
 
 class Windows:
+    connecting = threading.Lock()       # two connections to UI Automation at the same moment can both fail
+
     def __init__(self):
+        with self.connecting:
+            self._connect()
+
+    def _connect(self):
         try:
             comtypes.CoInitializeEx(comtypes.COINIT_MULTITHREADED)
         except OSError:
@@ -194,7 +200,7 @@ class Windows:
         front, _ = self._find(app)
         if front[2][0] not in BROWSERS:
             raise LookupError(f'{app} is not a web browser')
-        subprocess.Popen([psutil.Process(_owner(front[0])).exe(), address])
+        self._browse(front, address)
         site = '.'.join(urlsplit(address).hostname.split('.')[-2:])
         boxes = self.ui.CreatePropertyCondition(KIND, EDIT)
         for _ in range(40):
@@ -203,6 +209,7 @@ class Windows:
                 found = self.ui.ElementFromHandle(self._find(app)[0][0]).FindAllBuildCache(
                     uia.TreeScope_Descendants, boxes, self.cache)
                 if any(site in (found.GetElement(i).GetCachedPropertyValue(VALUE) or '') for i in range(found.Length)):
+                    self._loaded(app, site)
                     return True
             except (LookupError, comtypes.COMError, win32gui.error):
                 continue        # still loading
@@ -235,6 +242,55 @@ class Windows:
                     self.elements[control['uid']] = element
                     controls.append(control)
         return dict(app=' '.join(front[2] + [front[3]]), title=front[1], controls=controls)
+
+    def _browse(self, front, address):
+        subprocess.Popen([psutil.Process(_owner(front[0])).exe(), address])
+
+    def _loaded(self, app, site):
+        """Wait up to eight seconds for the page itself, and until it has held still for about a second."""
+        size = still = 0
+        for _ in range(26):
+            try:
+                controls = self.look(app)['controls']
+            except TimeoutError:        # busy, as heavy pages are while they load
+                controls = []
+            page = [n for n, c in enumerate(controls) if c['role'] == 'text' and '://' in str(c['value']) and site in c['value']]
+            now = len(controls) - page[0] if page else 0
+            still = still + 1 if now > 1 and now == size else 0
+            if still == 3:
+                return
+            size = now
+            time.sleep(.3)
+
+    def find(self, app, words):
+        """Bring the best match for a name into view, wherever it is in the window. Returns every match as (role, name), best first."""
+        front, _ = self._find(app)
+        named = self.ui.CreatePropertyConditionEx(NAME, words, 1 | 2)       # ignore capitals, match part of the name
+        found = self.ui.ElementFromHandle(front[0]).FindAllBuildCache(uia.TreeScope_Descendants, named, self.cache)
+        hits = [(self._read(found.GetElement(i)), found.GetElement(i)) for i in range(found.Length)]
+        hits = sorted((h for h in hits if h[0] and not h[0].get('secret')),
+                      key=lambda h: (h[0]['name'].casefold() != words.casefold(), h[0]['role'] == 'text', len(h[0]['name'])))
+        if hits and hits[0][1].GetCachedPropertyValue(OFFSCREEN):
+            into_view = self._pattern(hits[0][1], 'ScrollItem')
+            if into_view:
+                into_view.ScrollIntoView()
+                time.sleep(.3)
+        return [(c['role'], c['name']) for c, _ in hits]
+
+    def scroll(self, app, direction):
+        """Move the largest scrolling area by about a screen. False if it is already at that end."""
+        front, _ = self._find(app)
+        found = self.ui.ElementFromHandle(front[0]).FindAllBuildCache(
+            uia.TreeScope_Subtree, self.ui.CreateAndCondition(self.visible, self.ui.CreatePropertyCondition(SCROLLS, True)), self.cache)
+        size = lambda e: (e.GetCachedPropertyValue(BOX) or (0, 0, 0, 0))[2] * (e.GetCachedPropertyValue(BOX) or (0, 0, 0, 0))[3]
+        area = max((found.GetElement(i) for i in range(found.Length)), key=size, default=None)
+        if area is None:
+            return False
+        area = self._pattern(area, 'Scroll')
+        start = area.CurrentVerticalScrollPercent
+        area.Scroll(2, 3 if direction == 'down' else 0)     # sideways: not at all. Up or down: a large step
+        time.sleep(.3)
+        return area.CurrentVerticalScrollPercent != start
 
     def _wake(self, handle):
         """Browsers, and apps built on them, list a page's controls only after something has asked. So ask, and wait."""
@@ -283,6 +339,8 @@ class Windows:
             control['value'] = f'{get(RANGE):g}' if get(HAS_RANGE) else get(VALUE)
         elif role == 'dropdown':
             control['value'] = get(VALUE)
+        elif kind in (LIST_ITEM, DATA_ITEM) and not get(HAS_SELECT) and not get(HAS_PRESS):
+            control['role'] = 'text'        # a plain list or table on a web page
         elif role in ('item', 'tab') and get(HAS_SELECT) and get(SELECTED):
             control['value'] = 'selected'
         return control if control['name'] or control['value'] or control['role'] != 'text' else None
