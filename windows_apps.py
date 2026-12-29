@@ -13,6 +13,7 @@ import subprocess
 import sys
 import threading
 import time
+from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -41,7 +42,7 @@ PROPERTIES = (BOX, KIND, NAME, ENABLED, SECRET, HAS_RANGE, HAS_SELECT, HAS_TOGGL
 ROLES = {50000: 'button', 50031: 'button', 50005: 'link', 50011: 'menu', 50019: 'tab', 50007: 'item', 50024: 'item',
          50029: 'item', 50004: 'text_field', 50030: 'document', 50003: 'dropdown', 50002: 'toggle', 50013: 'radio',
          50015: 'slider', 50020: 'text'}
-LIST_ITEM, DATA_ITEM, EDIT = 50007, 50029, 50004
+LIST_ITEM, DATA_ITEM, EDIT, DOCUMENT = 50007, 50029, 50004, 50030
 BROWSERS = ('msedge', 'chrome', 'firefox', 'brave', 'opera', 'vivaldi')
 MAX_VALUE = 20000
 DESKTOP = ('Progman', 'WorkerW', 'Shell_TrayWnd', 'Shell_SecondaryTrayWnd')
@@ -81,6 +82,7 @@ class Windows:
         self.visible = self.ui.CreateAndCondition(self.ui.ControlViewCondition,
                                                   self.ui.CreatePropertyCondition(OFFSCREEN, False))
         self.elements, self.descriptions, self.installed = {}, {}, None
+        self.awake = set()      # browser windows whose page has been listed once
 
     # Finding windows
 
@@ -221,6 +223,8 @@ class Windows:
     def _look(self, front, menus):
         if win32gui.IsIconic(front[0]):
             win32gui.ShowWindow(front[0], win32con.SW_SHOWNOACTIVATE)
+        if front[3].startswith('Chrome_WidgetWin') and front[0] not in self.awake:
+            self._wake(front[0])
         self.elements, controls = {}, []
         for h, *_ in menus + [front]:
             found = self.ui.ElementFromHandle(h).FindAllBuildCache(uia.TreeScope_Descendants, self.visible, self.cache)
@@ -231,6 +235,16 @@ class Windows:
                     self.elements[control['uid']] = element
                     controls.append(control)
         return dict(app=' '.join(front[2] + [front[3]]), title=front[1], controls=controls)
+
+    def _wake(self, handle):
+        """Browsers, and apps built on them, list a page's controls only after something has asked. So ask, and wait."""
+        page, anything = self.ui.CreatePropertyCondition(KIND, DOCUMENT), self.ui.CreateTrueCondition()
+        for _ in range(20):
+            found = self.ui.ElementFromHandle(handle).FindFirst(uia.TreeScope_Descendants, page)
+            if found and found.FindFirst(uia.TreeScope_Children, anything):
+                break
+            time.sleep(.1)
+        self.awake.add(handle)
 
     def act(self, app, control, action, value):
         element = self.elements.get(control['uid'])
@@ -266,12 +280,12 @@ class Windows:
             control.update(role=('document' if role == 'document' else 'text_field') if writable else 'text',
                            value=(text or '')[:MAX_VALUE])
         elif role == 'slider':
-            control['value'] = get(RANGE) if get(HAS_RANGE) else get(VALUE)
+            control['value'] = f'{get(RANGE):g}' if get(HAS_RANGE) else get(VALUE)
         elif role == 'dropdown':
             control['value'] = get(VALUE)
         elif role in ('item', 'tab') and get(HAS_SELECT) and get(SELECTED):
             control['value'] = 'selected'
-        return control if control['name'] or role != 'text' else None
+        return control if control['name'] or control['value'] or control['role'] != 'text' else None
 
     @staticmethod
     def _pattern(element, name):
@@ -346,20 +360,29 @@ class Windows:
         if not expand:          # older dropdowns take the option's name directly
             self._pattern(element, 'Value').SetValue(value)
             return
-        expand.Expand()
-        try:
-            for _ in range(10):
-                time.sleep(.1)
-                found = element.FindAll(uia.TreeScope_Descendants, self.ui.CreatePropertyCondition(KIND, LIST_ITEM))
-                if found.Length:
-                    break
-            options = [found.GetElement(i) for i in range(found.Length)]
+        with self._opened(element, expand) as options:
             hits = [o for o in options if o.CurrentName == value]
             if len(hits) != 1:
                 raise LookupError('the options are: ' + ' | '.join(o.CurrentName for o in options[:40]))
             self._pattern(hits[0], 'SelectionItem').Select()
+
+    @contextmanager
+    def _opened(self, dropdown, expand):
+        """The options of a dropdown, which most apps only offer while it is open."""
+        try:
+            for n in range(24):
+                if n % 6 == 0 and expand.CurrentExpandCollapseState != 1:   # 1: open. It closes if another window comes forward
+                    expand.Expand()
+                time.sleep(.05)
+                found = dropdown.FindAll(uia.TreeScope_Descendants, self.ui.CreatePropertyCondition(KIND, LIST_ITEM))
+                if found.Length:
+                    break
+            yield [found.GetElement(i) for i in range(found.Length)]
         finally:
-            expand.Collapse()
+            try:
+                expand.Collapse()
+            except comtypes.COMError:
+                pass            # choosing an option had already closed it
 
     # Pictures
 

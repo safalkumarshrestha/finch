@@ -23,6 +23,11 @@ def look(app):
     return call('look', app=app)
 
 
+def together(*calls):
+    """Several tool calls in one reply."""
+    return 'tool_use', [NS(**dict(vars(content[0]), id=f't{i}')) for i, (_, content, _) in enumerate(calls)], 0.001
+
+
 FINISH = call('finish', done='All done.', not_done='')
 
 
@@ -318,6 +323,78 @@ class Pages(Helper):
             self.assertEqual(self.page(address), (['plan'], []))
 
 
+class Together(Helper):
+    """Several steps in one reply: fewer calls, and nothing runs after a surprise."""
+    def form(self, **effects):
+        d = Desktop(mail=[control('a', 'text_field', 'To', ''), control('b', 'text_field', 'Subject', ''), control('c', 'button', 'Next')])
+        d.effects = {'Next': lambda: d.windows['mail']['controls'].pop(), **effects}
+        return d
+
+    def fill(self, d, *more, **options):
+        return self.go(d, plan('mail'), together(act('mail', 1, 'type', 'Sam'), act('mail', 2, 'type', 'Hi'), act('mail', 3), *more),
+                       call('finish', done='', not_done='Stopped.'), **options)
+
+    def test_a_whole_form_takes_two_calls(self):
+        d = self.form()
+        self.assertEqual(self.fill(d, FINISH), (True, 'All done.'))
+        self.assertEqual(d.done, [('type', 'To', 'Sam'), ('type', 'Subject', 'Hi'), ('press', 'Next', '')])
+        self.assertEqual(len(self.sent), 2)
+        self.assertIn('2 text_field \\"Subject\\"', self.sent[1])     # the plan's answer already lists the app
+
+    def test_nothing_runs_after_a_surprise(self):
+        def rename(d):
+            d.windows['mail']['title'] = 'Error'
+        def close(d):
+            del d.windows['mail']
+        def swap(d):
+            d.windows['mail']['controls'][2]['name'] = 'Buy now'      # same button, new meaning
+        def remove(d):
+            d.windows['mail']['controls'].pop()
+        for surprise in (rename, close, swap, remove):
+            with self.subTest(surprise.__name__):
+                d = self.form()
+                d.effects['Subject'] = lambda: surprise(d)
+                ok, text = self.fill(d, FINISH)
+                self.assertFalse(ok)
+                self.assertNotIn(('press', 'Next', ''), d.done)
+                self.assertNotIn(('press', 'Buy now', ''), d.done)
+                self.assertEqual(len(self.sent), 3)                     # Claude was asked again
+                self.assertIn('Not done', self.sent[2])
+
+    def test_a_step_that_cannot_be_confirmed_stops_the_rest(self):
+        d = self.form(Next=lambda: None)
+        self.assertEqual(self.fill(d, FINISH)[0], False)
+        self.assertEqual(len(self.sent), 3)
+
+    def test_unsaved_marks_and_counts_in_a_title_are_not_surprises(self):
+        d = self.form()
+        d.windows['mail']['title'] = 'Inbox (3)'
+        d.effects['Subject'] = lambda: d.windows['mail'].update(title='*Inbox (1,204)')
+        self.assertTrue(self.fill(d, FINISH)[0])
+
+    def test_risky_steps_still_ask_one_by_one(self):
+        d = Desktop(mail=[control('a', 'text_field', 'To', ''), control('b', 'button', 'Send'), control('c', 'button', 'Delete')])
+        ok, text = self.go(d, plan('mail'), together(act('mail', 1, 'type', 'Sam'), act('mail', 2), act('mail', 3), FINISH), FINISH,
+                           answer=lambda kind, text: kind == 'plan')
+        self.assertEqual(self.kinds(), ['plan', 'risky'])       # after a no, the next step is not even offered
+        self.assertEqual(d.done, [('type', 'To', 'Sam')])
+        self.assertFalse(ok)
+
+    def test_a_field_label_is_not_listed_twice(self):
+        d = Desktop(mail=[control('a', 'text', 'To'), control('b', 'text_field', 'To', ''), control('c', 'text', 'Delete all'),
+                          control('d', 'toggle', 'Delete all', 'on'), control('e', 'button', 'OK')])
+        self.go(d, plan('mail'), act('mail', 5), FINISH, answer=lambda kind, text: kind == 'plan')
+        self.assertIn('2 text_field', self.sent[1])
+        self.assertNotIn('1 text ', self.sent[1])
+        self.assertEqual(self.kinds(), ['plan', 'risky'])       # the hidden label still counts for safety
+
+    def test_a_browser_page_is_not_shown_until_the_task_opens_one(self):
+        d = Desktop(edge=[control('a', 'text', 'Private inbox')])
+        self.go(d, plan('edge'), call('open_app', app='edge'), call('open_page', app='edge', address='https://example.com/'), FINISH)
+        self.assertNotIn('Private inbox', self.sent[2])
+        self.assertIn('Private inbox', self.sent[3])            # the page now on screen
+
+
 class Simple(unittest.TestCase):
     INSTALLED = ('edge', 'chrome', 'notepad', 'microsoft word')
 
@@ -325,11 +402,7 @@ class Simple(unittest.TestCase):
         think = assistant.simple(task, self.INSTALLED.__contains__)
         if think is None:
             return None
-        found = []
-        while not found or found[-1][0] != 'finish':
-            block = think([dict(role='user', content='')])[1][0]
-            found.append((block.name, block.input))
-        return [v.get('address') or v['app'] for name, v in found if name.startswith('open')]
+        return [b.input.get('address') or b.input['app'] for b in think([dict(role='user', content='')])[1] if b.name.startswith('open')]
 
     def test_understood_without_a_model(self):
         gmail = 'https://mail.google.com/'

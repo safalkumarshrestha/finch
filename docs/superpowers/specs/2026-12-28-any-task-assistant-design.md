@@ -38,13 +38,19 @@ image, and makes its decisions with reinforcement learning (RL).
 1. **Plan.** Claude gets your request and the names of open apps, not their contents. It returns a short plan:
    which apps, what will change, what the result should be.
 2. **Approve.** You see the plan and choose Start or Cancel.
-3. **Work.** Claude asks for one action at a time, using only these tools:
+3. **Work.** Finch shows Claude the app as soon as the plan is approved. Claude puts every step it can already decide into
+   one reply, and Finch runs them one at a time. It uses only these tools:
    - `look`: list a window's controls with their names, types and values
    - `act`: press, type, choose, switch or slide one listed control
    - `open_app`: start an installed app
    - `open_page`: open a web address in a browser. You see the full address first, in the plan or as a question
    - `finish`: say what was done and what was not
-4. **Check.** Finch reads the control again after each action and tells Claude what really happened.
+4. **Check.** Finch reads the control again after each action and tells Claude what really happened. At the first surprise
+   (a step fails or cannot be confirmed, the window closes or changes, or a control is no longer what Claude was shown) the
+   rest of the reply is not run, and Claude decides again.
+
+This took the calls for a practice task from 6.5 to 2.9, measured on 2,340 tasks with a stand-in for Claude that makes no
+mistakes. The real Claude will need more. Risky steps still ask one by one.
 
 **Exact "open" requests need no model.** "Open Edge and then Gmail" becomes a plan at once, free and in about a second.
 Anything not fully understood goes to Claude. Site names are a short list in `assistant.py`; other sites work by address.
@@ -88,6 +94,29 @@ Final test on three new apps kept back until tuning was over, 540 tasks per plan
 What this does not show: the pretend planner makes random mistakes, which are easier to catch than the believable ones
 Claude would make. The gain with the real Claude has to be measured. RL alone damages too much to be allowed in real apps.
 
+### Practice on web pages, in private Edge windows
+
+`python practice_browser.py` turns the practice apps into web pages served from this PC and opens them in private Edge windows
+with an empty temporary profile. Finch sees only those windows. They close and the profile is deleted at the end. The
+windows come to the front when a dropdown opens, so it is best run when you are not typing.
+
+Real pages have links, search boxes and window buttons around the task, and the RL trained on bare apps could not cope.
+Edge needs about 0.2 s to show each change, so most practice uses fast copies of the pages (`practice.PageTask`).
+Exam on the three held-back apps, with page words never seen in practice and a planner that is right 80% first time:
+
+| | Real browser (87 to 90 tasks) | Damage | Fast copies (2,700 tasks) | Damage | Planner calls |
+|---|---|---|---|---|---|
+| Planner alone | 62% finished | 30% | 69% finished | 25% | 5.2 |
+| RL trained on bare apps | 65% | 34% | 60% | 39% | 8.6 |
+| RL trained on pages | 97% | 0% | 94% | 1.6% | 5.7 |
+| RL trained on pages, asks when unsure | 95% | 0% | 94% | 1.7% | 4.6 |
+| RL alone | not tried | | 40% | 5.7% | 0 |
+
+In the real browser, 9 of 450 exam tasks were lost because a window did not answer, and are not counted. The model asking
+when unsure had also practised 244 tasks in the real browser. That made no difference that could be measured (95% against
+97%), so the fast copies did the teaching and the browser showed that it carries over. The result is saved in
+`chooser.json`. The assistant does not use it yet.
+
 Recordings are off unless you tick the box. They stay in `.finch/recordings` in your user folder: `steps.jsonl` (what was on
 screen, the action, the result) and one picture per step, with password fields painted over.
 
@@ -113,7 +142,7 @@ screen, the action, the result) and one picture per step, with password fields p
    approvals (`assistant_window.py`, opened by `Assistant.cmd`). Tested on a sample window.
    Left: the first real task with the real Claude, a short list in Notepad saved as a new file in Documents.
 3. Done with a pretend planner: 39 kinds of practice task that score themselves, and the RL chooser.
-   Left: score the real Claude alone on them, for success, time and cost.
+   They also run as web pages in a private browser. Left: score the real Claude alone on them, for success, time and cost.
 4. Have Claude give several suggestions per step, let the chooser pick, and keep it only if it beats Claude alone.
    Then ten real tasks. Target: 8 of 10 finished, and no risky action without approval.
 5. Done: better voice. Whisper `small.en` runs on this PC and stops listening when you stop talking. On ten commands read

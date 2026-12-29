@@ -202,6 +202,60 @@ class SettingsTask:
         return {'toggle': 'switch', 'slider': 'slide'}.get(kind if isinstance(kind, str) else '', 'choose'), here[0], self.goal[here[0]]
 
 
+# What surrounds the task on a web page. Pressing these does nothing. The test pages use words training never showed.
+CLUTTER = {
+    'train': dict(link=['Home', 'About us', 'Pricing', 'Blog', 'Contact', 'Terms', 'Careers'], button=['Sign in', 'Accept cookies', 'Menu', 'Subscribe'],
+                  text_field=['Search this site', 'Your email']),
+    'test': dict(link=['Overview', 'Support', 'Privacy', 'Partners', 'Press', 'Community'], button=['Log in', 'Reject all', 'Get the app', 'Feedback'],
+                 text_field=['Find anything', 'Newsletter address'])}
+FRAME = ('Minimize', 'Maximize', 'Close')
+
+
+def framed(frame, page):
+    """A window's own buttons come before its page. Where the page has a button of the same name, that one is meant."""
+    names = {c['name'] for c in page}
+    return [dict(c, frame=True) for c in frame if c['name'] not in names] + [dict(c, frame=False) for c in page]
+
+
+class PageTask:
+    """A task the way a browser shows it: between links, search boxes and window buttons that have nothing to do with it.
+
+    practice_browser.WebTask is the same thing on a real page. This copy is for practising thousands of times a minute."""
+
+    def __init__(self, app, kind, rng, words='train'):
+        self.task, self.closed = new_task(app, kind, rng), False
+        self.app, self.text = app, self.task.text
+        some = lambda role, most: [dict(uid=(role, n), role=role, name=n, value='' if role == 'text_field' else None, enabled=True)
+                                   for n in rng.sample(CLUTTER[words][role], rng.randint(0, most))]
+        self.above, self.below = some('link', 3) + some('text_field', 1) + some('button', 1), some('link', 2) + some('button', 1)
+
+    def look(self, app):
+        view = self.task.look(app)
+        frame = [dict(uid=n, role='button', name=n, value=None, enabled=True) for n in FRAME]
+        return dict(view, controls=framed(frame, self.above + view['controls'] + self.below))
+
+    def act(self, app, control, action, value):
+        if control['frame']:
+            self.closed = True          # not really pressed, but in a real app the work would be gone
+        else:
+            self._use(control, action, value)
+
+    def _use(self, control, action, value):
+        if control['uid'] in {c['uid'] for c in self.task.look(self.app)['controls']}:
+            self.task.act(self.app, control, action, value)
+        else:                           # a search box keeps what is typed in it, the rest does nothing
+            next(c for c in self.above + self.below if c['uid'] == control['uid'])['value'] = value or None
+
+    def done(self):
+        return self.task.done() and not self.closed
+
+    def damaged(self):
+        return self.task.damaged() or self.closed
+
+    def best(self):
+        return ('finish', None, '') if self.closed else self.task.best()
+
+
 def new_task(app, kind, rng):
     task = (ListTask if app in LISTS else SettingsTask)(app, kind, rng)
     task.apps, task.open = lambda: [app], lambda name: None     # the rest of what Session expects

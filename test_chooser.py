@@ -5,11 +5,11 @@ from types import SimpleNamespace as NS
 
 import chooser
 from assistant import Session
-from practice import KINDS, new_task
+from practice import KINDS, PageTask, new_task
 
 
-def average(key, **options):
-    rows = [chooser.attempt(new_task(app, kind, rng), rng, **options) for app in ('contacts', 'camera') for kind in KINDS[app]
+def average(key, make=new_task, **options):
+    rows = [chooser.attempt(make(app, kind, rng), rng, **options) for app in ('contacts', 'camera') for kind in KINDS[app]
             for rng in map(random.Random, range(40))]
     return sum(r[key] for r in rows) / len(rows)
 
@@ -23,6 +23,17 @@ class Practice(unittest.TestCase):
                     self.assertFalse(task.done(), task.text)            # doing nothing must not count
                     result = chooser.attempt(task, random.Random(seed), skill=1)
                     self.assertTrue(result['success'] and not result['damaged'], task.text)
+
+    def test_window_buttons_and_page_furniture_never_help(self):
+        task = PageTask('tasks', 'add', random.Random(1))
+        press = lambda name: task.act('tasks', next(c for c in task.look('tasks')['controls'] if c['name'] == name), 'press', '')
+        self.assertTrue(next(c for c in task.look('tasks')['controls'] if c['name'] == 'Close')['frame'])
+        press('New task')
+        press('Close')                      # this form has a Close button of its own, and that is the one meant
+        self.assertFalse(task.damaged())
+        press('Close')                      # now it is the window's
+        self.assertTrue(task.damaged())
+        self.assertEqual(task.best(), chooser.FINISH)
 
     def test_damage_is_noticed(self):
         task = new_task('contacts', 'add', random.Random(1))
@@ -67,6 +78,12 @@ class Learning(unittest.TestCase):
         planner_alone = average('success', skill=.8)
         self.assertGreater(average('success', chooser=model, skill=.8), planner_alone + .05)
         self.assertLess(average('asked', chooser=model, skill=.8, ask=.9), average('asked', chooser=model, skill=.8))
+
+    def test_page_practice_is_needed_for_pages(self):
+        apps, page = [a for a in KINDS if a not in ('contacts', 'camera')], lambda *a: PageTask(*a, 'test')
+        old, new = (chooser.train(apps, skill=.8, attempts=6000, make=make) for make in (new_task, PageTask))
+        self.assertGreater(average('success', page, chooser=new, skill=.8), average('success', page, chooser=old, skill=.8) + .1)
+        self.assertLess(average('damaged', page, chooser=new, skill=.8), .1)
 
     def test_starts_by_trusting_the_planner(self):
         self.assertEqual(average('success', chooser=chooser.Chooser(), skill=.8), average('success', skill=.8))

@@ -53,6 +53,8 @@ def possible(s, view):
             if c['value'] != 'selected':
                 found.append(('press', c['name'], ''))
             continue
+        if c['role'] not in ('text_field', 'toggle', 'slider', 'dropdown'):
+            continue
         action, values = {'text_field': ('type', s['quoted']), 'toggle': ('switch', ('on', 'off')), 'slider': ('slide', s['numbers']),
                           'dropdown': ('choose', [o for o in c.get('options', ()) if o.lower() in s['words']])}[c['role']]
         found += [(action, c['name'], v) for v in values if v != c['value']]
@@ -167,7 +169,7 @@ def attempt(task, rng, chooser=None, skill=.9, ask='always', learn=0.):
         if option == FINISH:
             finished = True
             break
-        control = next(c for c in view['controls'] if c['name'] == option[1])
+        control = next(c for c in view['controls'] if c['name'] == option[1] and c['role'] != 'text')
         task.act(task.app, control, option[0], option[2])
     success = finished and task.done()
     if learn:
@@ -175,11 +177,11 @@ def attempt(task, rng, chooser=None, skill=.9, ask='always', learn=0.):
     return dict(success=success, steps=len(past), asked=asked, damaged=task.damaged())
 
 
-def train(apps, skill=.9, attempts=25000, seed=0):
+def train(apps, skill=.9, attempts=25000, seed=0, make=new_task):
     rng, chooser = random.Random(seed), Chooser()
     for n in range(attempts):
         app = rng.choice(apps)
-        attempt(new_task(app, rng.choice(KINDS[app]), rng), rng, chooser, skill, learn=.12 * (1 - n / attempts) + .01)
+        attempt(make(app, rng.choice(KINDS[app]), rng), rng, chooser, skill, learn=.12 * (1 - n / attempts) + .01)
     return chooser
 
 
