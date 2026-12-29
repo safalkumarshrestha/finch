@@ -6,6 +6,7 @@ from pathlib import Path
 from tkinter import ttk
 
 import assistant
+import brain
 import voice
 
 RECORDINGS = Path.home() / '.finch' / 'recordings'
@@ -14,10 +15,11 @@ HEADINGS = {'plan': 'Is this plan right?', 'risky': 'Careful: check this step', 
 
 
 def connect(task):
-    """Real windows, and Claude unless the task is simple. Runs on the worker thread, which UI Automation needs."""
+    """Real windows, and what does the thinking: nothing for simple tasks, else Claude if signed in, else the free model on this PC.
+    Runs on the worker thread, which UI Automation needs."""
     from windows_apps import Windows
     desktop = Windows()
-    return desktop, assistant.simple(task, desktop.can_open) or assistant.claude()
+    return desktop, assistant.simple(task, desktop.can_open) or (assistant.claude() if assistant.signed_in() else brain.Brain())
 
 
 def record(desktop):
@@ -136,7 +138,11 @@ class App:
                 self.inbox.put(('status', 'Thinking...'))
                 return think(messages)
             options = dict(log=self.record(desktop)) if save else {}
-            session = assistant.Session(desktop, thinking, ask, report, careful and not exact, self.stop.is_set, **options)
+            kind = getattr(think, 'session', None)
+            if kind:
+                self.inbox.put(('status', 'Working with the model on this PC...'))
+            session = (kind or assistant.Session)(desktop, think if kind else thinking, ask, report, careful and not exact,
+                                                  self.stop.is_set, **options)
             finished, text = session.run(task)
             self.inbox.put(('done', 'Finished.' if finished else 'Not finished.', f'{text}\n\nCost: ${session.spent:.3f}'))
         except Exception as e:

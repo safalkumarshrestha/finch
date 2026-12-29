@@ -347,7 +347,7 @@ def main(practise=True, links=5, skill=.8):
     saved = Path(__file__).with_name('chooser.json')
     ways = {'planner alone': (None, 'always')}
     if practise:
-        worth = chooser.train([a for a in KINDS if a not in NEW], skill, 60000, make=mixed).worth
+        worth = chooser.train([a for a in KINDS if a not in NEW], attempts=60000, make=mixed).worth
         # A clue it hardly learned anything about is forgotten, so that meeting it again makes the chooser ask for help.
         saved.write_text(json.dumps({c: round(w, 3) for c, w in sorted(worth.items()) if abs(w) >= .1}, indent=0), encoding='utf-8')
     model = chooser.Chooser(json.loads(saved.read_text(encoding='utf-8')))

@@ -85,14 +85,14 @@ class Practice(unittest.TestCase):
 
 class Learning(unittest.TestCase):
     def test_beats_a_weak_planner_in_apps_it_never_practised(self):
-        model = chooser.train([a for a in KINDS if a not in ('contacts', 'camera')], skill=.8, attempts=5000)
+        model = chooser.train([a for a in KINDS if a not in ('contacts', 'camera')], attempts=5000)
         planner_alone = average('success', skill=.8)
         self.assertGreater(average('success', chooser=model, skill=.8), planner_alone + .05)
         self.assertLess(average('asked', chooser=model, skill=.8, ask=.9), average('asked', chooser=model, skill=.8))
 
     def test_page_practice_is_needed_for_pages(self):
         apps, page = [a for a in KINDS if a not in ('contacts', 'camera')], lambda *a: PageTask(*a, 'test')
-        old, new = (chooser.train(apps, skill=.8, attempts=6000, make=make) for make in (new_task, PageTask))
+        old, new = (chooser.train(apps, attempts=6000, make=make) for make in (new_task, PageTask))
         self.assertGreater(average('success', page, chooser=new, skill=.8), average('success', page, chooser=old, skill=.8) + .1)
         self.assertLess(average('damaged', page, chooser=new, skill=.8), .1)
 

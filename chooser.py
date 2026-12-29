@@ -14,6 +14,7 @@ import math
 import random
 import re
 import sys
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 
 from practice import KINDS, NEW, new_task
@@ -53,9 +54,10 @@ def possible(s, view):
             if c['value'] != 'selected':
                 found.append(('press', c['name'], ''))
             continue
-        if c['role'] not in ('text_field', 'toggle', 'slider', 'dropdown'):
+        if c['role'] not in ('text_field', 'document', 'toggle', 'radio', 'slider', 'dropdown'):
             continue
-        action, values = {'text_field': ('type', s['quoted']), 'toggle': ('switch', ('on', 'off')), 'slider': ('slide', s['numbers']),
+        action, values = {'text_field': ('type', s['quoted']), 'document': ('type', s['quoted']), 'toggle': ('switch', ('on', 'off')),
+                          'radio': ('switch', ('on',)), 'slider': ('slide', s['numbers']),
                           'dropdown': ('choose', [o for o in c.get('options', ()) if o.lower() in s['words']])}[c['role']]
         found += [(action, c['name'], v) for v in values if v != c['value']]
     return found
@@ -89,9 +91,14 @@ def clues(s, option, rank=None):
     return found
 
 
+def advised(s, options, ranked):
+    """The clues for every option, with where the planner put it. Any step can be picked, also one the planner left out."""
+    return [clues(s, o, None if not ranked else ranked.index(o) if o in ranked else 'none') for o in options]
+
+
 class Chooser:
     def __init__(self, worth=None):
-        self.worth = {'rank=0': 2.0} if worth is None else worth    # begin by trusting the planner's first suggestion
+        self.worth = {'rank=0': 5.0, 'rank=1': 2.0} if worth is None else worth    # begin by trusting the planner's first suggestion
         self.usual = {}         # how well things normally turn out from a situation, only needed while learning
 
     def chances(self, found):
@@ -121,11 +128,32 @@ class Chooser:
                         self.worth[f] = self.worth.get(f, 0) + change
 
 
+class Tried:
+    """Keeps an attempt from going in circles: drops steps that changed nothing, or were taken `most` times from the same screen."""
+    most = 2
+
+    def __init__(self):
+        self.count, self.now, self.last = Counter(), None, None
+
+    def fresh(self, view, options):
+        self.now = view['title'], tuple((c['role'], c['name'], str(c.get('value'))) for c in view['controls'])
+        if self.last and self.last[0] == self.now:
+            self.count[self.last] = self.most
+        return [o for o in options if self.count[self.now, o] < self.most]
+
+    def took(self, option):
+        self.last = self.now, option
+        self.count[self.last] += 1
+
+
 def planner(task, options, skill, rng):
-    """A pretend planner: four suggestions, best guess first. It is right first time as often as `skill` says."""
+    """A pretend planner: up to four suggestions, best guess first. It is right first time as often as `skill` says, and
+    needs an rng that is the same for the same screen, because a real model repeats its mistake when asked again."""
     best = task.best()
     others = [o for o in options if o != best]
     rng.shuffle(others)
+    if best not in options:             # already tried too often
+        return others[:4] or [best]
     if rng.random() < skill:
         return [best] + others[:3]
     picks = others[:4]
@@ -134,10 +162,11 @@ def planner(task, options, skill, rng):
     return picks or [best]
 
 
-def attempt(task, rng, chooser=None, skill=.9, ask='always', learn=0.):
+def attempt(task, rng, chooser=None, skill=.9, ask='always', learn=0., suggest=None):
     """One go at one task. ask: 'always', 'never', or how sure the chooser must be to act without the planner.
-    learn is the learning rate. While learning it picks by chance, so it tries things. Otherwise it takes the best."""
-    past, trail, asked, finished = [], [], 0, False
+    learn is the learning rate. While learning it picks by chance, so it tries things. Otherwise it takes the best.
+    suggest(text, view, past, options) is a real planner, which knows no answers. It returns its best options in order."""
+    past, trail, asked, finished, tried, salt = [], [], 0, False, Tried(), rng.random()
     general = learn and rng.random() < .4       # practise without an app's own words, as if it were new
     # Help is decided once per attempt, or it learns to stall until help arrives. Seeing the suggestions without
     # their order is the step between trusting the planner and working alone: long tasks almost never succeed by luck.
@@ -145,7 +174,7 @@ def attempt(task, rng, chooser=None, skill=.9, ask='always', learn=0.):
     for _ in range(MAX_STEPS):
         view = task.look(task.app)
         s = scene(task.text, view, past)
-        options = possible(s, view)
+        options = tried.fresh(view, possible(s, view))
         consult = helped != 'alone' if learn else ask == 'always'
         if chooser and not consult:
             found = [clues(s, o) for o in options]
@@ -153,8 +182,11 @@ def attempt(task, rng, chooser=None, skill=.9, ask='always', learn=0.):
             consult = not learn and ask != 'never' and not chooser.sure(found, chances, ask)
         if consult:
             asked += 1
-            options = planner(task, options, skill, rng)
-            found = [clues(s, o, None if learn and helped == 'unranked' else rank) for rank, o in enumerate(options)]
+            ranked = suggest(task.text, view, past, options) if suggest else planner(
+                task, options, skill, random.Random(f'{salt}{tried.now}{options}'))
+            if chooser is None or learn and helped == 'unranked':
+                options = ranked
+            found = advised(s, options, [] if learn and helped == 'unranked' else ranked)
         if chooser is None:
             picked = 0
         else:
@@ -166,6 +198,7 @@ def attempt(task, rng, chooser=None, skill=.9, ask='always', learn=0.):
                 trail.append((['', s['now'], s['verb'] + s['now'], f'parts={s["parts"]}'], found, chances, picked))
         option = options[picked]
         past.append(option)
+        tried.took(option)
         if option == FINISH:
             finished = True
             break
@@ -177,17 +210,18 @@ def attempt(task, rng, chooser=None, skill=.9, ask='always', learn=0.):
     return dict(success=success, steps=len(past), asked=asked, damaged=task.damaged())
 
 
-def train(apps, skill=.9, attempts=25000, seed=0, make=new_task):
+def train(apps, skill=(.4, .9), attempts=25000, seed=0, make=new_task):
+    """skill: how often the pretend planner is right first time, from and to. Weak planners are where the chooser earns its keep."""
     rng, chooser = random.Random(seed), Chooser()
     for n in range(attempts):
         app = rng.choice(apps)
-        attempt(make(app, rng.choice(KINDS[app]), rng), rng, chooser, skill, learn=.12 * (1 - n / attempts) + .01)
+        attempt(make(app, rng.choice(KINDS[app]), rng), rng, chooser, rng.uniform(*skill), learn=.12 * (1 - n / attempts) + .01)
     return chooser
 
 
 def _fold(job):
     unseen, skill, seed = job
-    chooser = train([a for a in KINDS if a not in unseen and a not in NEW], skill, seed=seed)
+    chooser = train([a for a in KINDS if a not in unseen and a not in NEW], seed=seed)
     rows = []
     for name, model, ask in (('planner alone', None, 'always'), ('RL + planner every step', chooser, 'always'),
                              ('RL, asks when unsure', chooser, .9), ('RL alone', chooser, 'never')):
@@ -203,7 +237,7 @@ def main():
     apps = [a for a in KINDS if a not in NEW]
     final = 'final' in sys.argv         # the apps kept back until all tuning was over
     folds = [NEW] * 5 if final else [(apps[i], apps[(i + 5) % 10]) for i in range(5)]   # else every app is unseen once
-    skills = [.8, .95]
+    skills = [.5, .8]
     with ProcessPoolExecutor(5) as pool:
         for skill in skills:
             rows = [r for fold in pool.map(_fold, [(f, skill, n) for n, f in enumerate(folds)]) for r in fold]

@@ -508,6 +508,16 @@ class Session:
         return result
 
 
+def signed_in():
+    """Is there a Claude sign-in or key on this PC? Sends nothing."""
+    try:
+        import anthropic
+        client = anthropic.Anthropic()
+    except Exception:           # not installed, or it wants a key straight away
+        return False
+    return any(getattr(client, name, None) for name in ('api_key', 'auth_token', 'credentials'))
+
+
 def simple(task, can_open):
     """Exact requests like "open edge and then gmail" need no model. Returns think(), or None if it is anything else."""
     asked = re.fullmatch(r'(?:please )?(?:open|start|launch|go to) (.+?)[\s.!]*', ' '.join(task.split()), re.I)

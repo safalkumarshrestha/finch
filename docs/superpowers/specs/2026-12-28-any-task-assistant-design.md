@@ -30,7 +30,7 @@ image, and makes its decisions with reinforcement learning (RL).
 |---|---|---|
 | Claude on top of Finch's Windows controls | Handles open-ended tasks. Costs money, and screen text leaves the PC | **Picked** |
 | Hand-taught phrases | Free and private, but understood 4 of 9 everyday phrases | Dropped |
-| Model on this PC | Free and private. `gemma:7b` got 7 of 10 one-step requests, 4 to 26 s each | Possible later |
+| Model on this PC | Free and private. Built in `brain.py`. `gemma:7b` is too weak, see "RL with a real model" | Used when there is no Claude sign-in |
 | Screenshots and mouse clicks | Works in any app, but clicks positions rather than named controls | Possible later, for apps that hide controls |
 
 ## How it works
@@ -71,7 +71,7 @@ Anything not fully understood goes to Claude. Site names are a short list in `as
 - **Asks again** before replacing text that is already in a document.
 - **Never** uses terminals, PowerShell, the Run box or the registry editor, because typing there can do anything.
 
-## The RL part (built and tested on practice apps, not yet connected to real ones)
+## The RL part (connected to the assistant through `brain.py`, waiting for a good enough model)
 
 A planner suggests 3 to 5 sensible actions, a small RL model picks one, and the safety rules still have the last word.
 Reward: finished and checked, minus a little for every step, second, cent and mistake.
@@ -94,6 +94,32 @@ Final test on three new apps kept back until tuning was over, 540 tasks per plan
 
 What this does not show: the pretend planner makes random mistakes, which are easier to catch than the believable ones
 Claude would make. The gain with the real Claude has to be measured. RL alone damages too much to be allowed in real apps.
+
+### RL with a real model on this PC
+
+`brain.py` turns a request into exact jobs, asks for one approval, then for each step the model ranks the possible steps and
+the chooser decides. The chooser never acts without the model, and every rule in `Session` still applies. The window uses it
+when there is no Claude sign-in. Nothing leaves the PC.
+
+The first test with a real model (`gemma:7b`) finished 0 of 5 tasks, with or without RL. Two faults in the practice were behind it:
+
+- The pretend planner's mistakes were random, so asking again fixed them. A real model repeats its mistake. Now it is wrong
+  in the same way each time on the same screen, and right only 40% to 90% of the time.
+- The chooser could only pick from the suggestions. Now it can pick any step, with the ranking as advice.
+
+An attempt also no longer goes in circles: a step that changed nothing, or was taken twice from the same screen, is dropped.
+
+Exam on apps and pages never practised on, about 150 tasks each, pretend planner that repeats its mistakes:
+
+| | Planner alone, right 45% | With RL | Planner alone, right 80% | With RL |
+|---|---|---|---|---|
+| New apps | 18% finished | 66% | 68% | 86% |
+| Forms on web pages | 58% | 95% | 90% | 97% |
+| Links on web pages | 55% | 87% | 85% | 89% |
+
+With the real `gemma:7b`, six tasks: alone 0 finished, with RL 3 finished with half the model calls. That is a sign, not proof.
+It also did damage in 3 of 6, and planned 6 of 10 everyday requests correctly, so it is not allowed to operate real apps.
+The results in the sections around this one were measured before these changes.
 
 ### Practice on web pages, in private Edge windows
 
@@ -118,7 +144,7 @@ Exam on the 8 websites never practised on, planner right 80% first time:
 
 **On the live sites RL did not beat the planner.** 84% against 90% is within chance for so few tasks, but there is no sign of
 a gain. Copies of 16 pages are too few to cover the variety of real ones. Next: many more pages, then a new exam on
-websites not used so far. The assistant does not use the chooser yet.
+websites not used so far.
 
 Recordings are off unless you tick the box. They stay in `.finch/recordings` in your user folder: `steps.jsonl` (what was on
 screen, the action, the result) and one picture per step, with password fields painted over.
