@@ -153,7 +153,7 @@ screen, the action, the result) and one picture per step, with password fields p
    Left: try it with your own voice and microphone. English only for now.
 6. List the old features this replaces, and remove only the ones you agree to.
 
-Tried on six real public websites in a private window, with a person planning: 7 of 7 small tasks finished, 3 or 4 LLM calls each.
+Tried on five real public websites in a private window, with a person planning: 7 of 7 small tasks finished, 3 or 4 LLM calls each.
 
 Known limits today: Finch cannot press Enter, which some search boxes need. Very long pages take up to 25 seconds. Word's page
 can be read but not typed in.
