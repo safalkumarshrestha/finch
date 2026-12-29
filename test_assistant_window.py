@@ -16,7 +16,7 @@ class Window(unittest.TestCase):
         self.desktop = Desktop(app=[control('a', 'button', 'Send'), control('b', 'toggle', 'Grid', 'off')])
         self.replies = [plan('app'), look('app'), act('app', 1), FINISH]
         self.logged = []
-        self.app = App(self.root, lambda: (self.desktop, lambda messages: self.replies.pop(0)),
+        self.app = App(self.root, lambda task: (self.desktop, lambda messages: self.replies.pop(0)),
                        lambda status, stopped: 'turn on the grid', lambda desktop: self.logged.append)
         self.addCleanup(self.app.close)
 
@@ -69,7 +69,7 @@ class Window(unittest.TestCase):
         self.assertEqual(self.desktop.done, [])
 
     def test_errors_are_shown(self):
-        def broken():
+        def broken(task):
             raise RuntimeError('no windows here')
         self.app.connect = broken
         self.begin()

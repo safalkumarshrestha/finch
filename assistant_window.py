@@ -10,13 +10,14 @@ import voice
 
 RECORDINGS = Path.home() / '.finch' / 'recordings'
 HEADINGS = {'plan': 'Is this plan right?', 'risky': 'Careful: check this step', 'app': 'Use another app?',
-            'action': 'Do this step?'}
+            'action': 'Do this step?', 'page': 'Open this web page?'}
 
 
-def connect():
-    """Real windows and the real Claude. Runs on the worker thread, which UI Automation needs."""
+def connect(task):
+    """Real windows, and Claude unless the task is simple. Runs on the worker thread, which UI Automation needs."""
     from windows_apps import Windows
-    return Windows(), assistant.claude()
+    desktop = Windows()
+    return desktop, assistant.simple(task, desktop.can_open) or assistant.claude()
 
 
 def record(desktop):
@@ -128,13 +129,14 @@ class App:
         def report(line):
             self.inbox.put(('line', line))
         try:
-            desktop, think = self.connect()
+            desktop, think = self.connect(task)
+            exact = getattr(think, 'exact', False)
 
             def thinking(messages):
                 self.inbox.put(('status', 'Thinking...'))
                 return think(messages)
             options = dict(log=self.record(desktop)) if save else {}
-            session = assistant.Session(desktop, thinking, ask, report, careful, self.stop.is_set, **options)
+            session = assistant.Session(desktop, thinking, ask, report, careful and not exact, self.stop.is_set, **options)
             finished, text = session.run(task)
             self.inbox.put(('done', 'Finished.' if finished else 'Not finished.', f'{text}\n\nCost: ${session.spent:.3f}'))
         except Exception as e:

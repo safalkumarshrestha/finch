@@ -14,6 +14,7 @@ import sys
 import threading
 import time
 from pathlib import Path
+from urllib.parse import urlsplit
 
 sys.coinit_flags = 0        # UI Automation clients belong in a multithreaded apartment
 import comtypes
@@ -40,7 +41,8 @@ PROPERTIES = (BOX, KIND, NAME, ENABLED, SECRET, HAS_RANGE, HAS_SELECT, HAS_TOGGL
 ROLES = {50000: 'button', 50031: 'button', 50005: 'link', 50011: 'menu', 50019: 'tab', 50007: 'item', 50024: 'item',
          50029: 'item', 50004: 'text_field', 50030: 'document', 50003: 'dropdown', 50002: 'toggle', 50013: 'radio',
          50015: 'slider', 50020: 'text'}
-LIST_ITEM, DATA_ITEM = 50007, 50029
+LIST_ITEM, DATA_ITEM, EDIT = 50007, 50029, 50004
+BROWSERS = ('msedge', 'chrome', 'firefox', 'brave', 'opera', 'vivaldi')
 MAX_VALUE = 20000
 DESKTOP = ('Progman', 'WorkerW', 'Shell_TrayWnd', 'Shell_SecondaryTrayWnd')
 
@@ -78,7 +80,7 @@ class Windows:
             self.cache.AddProperty(number)
         self.visible = self.ui.CreateAndCondition(self.ui.ControlViewCondition,
                                                   self.ui.CreatePropertyCondition(OFFSCREEN, False))
-        self.elements, self.descriptions = {}, {}
+        self.elements, self.descriptions, self.installed = {}, {}, None
 
     # Finding windows
 
@@ -133,7 +135,7 @@ class Windows:
         front = titled[0]
         return front, [w for w in hits[:hits.index(front)] if w[2] == front[2]]
 
-    # The four methods Session uses
+    # The methods Session uses
 
     def open(self, app):
         try:
@@ -148,28 +150,61 @@ class Windows:
         except win32gui.error:
             pass                # Windows may refuse to change the front window. The app is open either way.
 
-    def _start(self, app):
+    def can_open(self, app):
+        for find in (self._find, self._installed):
+            try:
+                return bool(find(app))
+            except LookupError:
+                pass
+        return False
+
+    def _installed(self, app):
+        """The one app in the Start menu with this name, as (name, id)."""
         want = _name(app)
-        listing = subprocess.run(
-            [str(Path(os.environ['SystemRoot']) / 'System32/WindowsPowerShell/v1.0/powershell.exe'), '-NoProfile',
-             '-NonInteractive', '-Command', '[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);'
-             'ConvertTo-Json -Compress @(Get-StartApps | Select-Object Name,AppID)'],
-            capture_output=True, encoding='utf-8', timeout=30, creationflags=0x08000000, check=True).stdout
-        installed = [(_name(a['Name']), a['AppID']) for a in json.loads(listing)]
-        hits = [a for a in installed if a[0] == want] or [
-            a for a in installed if set(want.split()) <= set(a[0].split())]
+        if self.installed is None:
+            listing = subprocess.run(
+                [str(Path(os.environ['SystemRoot']) / 'System32/WindowsPowerShell/v1.0/powershell.exe'), '-NoProfile',
+                 '-NonInteractive', '-Command', '[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false);'
+                 'ConvertTo-Json -Compress @(Get-StartApps | Select-Object Name,AppID)'],
+                capture_output=True, encoding='utf-8', timeout=30, creationflags=0x08000000, check=True).stdout
+            self.installed = [(_name(a['Name']), a['AppID']) for a in json.loads(listing)]
+        hits = [a for a in self.installed if a[0] == want] or [
+            a for a in self.installed if set(want.split()) <= set(a[0].split())]
         if len(hits) != 1:
             raise LookupError(f'{len(hits)} installed apps match "{app}"'
                               + (': ' + ', '.join(a[0] for a in hits[:8]) if hits else ''))
         if BLOCKED.search(hits[0][0]) or BLOCKED.search(_name(hits[0][1])):
             raise LookupError('Finch never opens that app')
+        return hits[0]
+
+    def _start(self, app):
+        _, app_id = self._installed(app)
         before = {w[0] for w in self._windows()}
-        os.startfile('shell:AppsFolder\\' + hits[0][1])
+        os.startfile('shell:AppsFolder\\' + app_id)
         for _ in range(50):
             time.sleep(.3)
             if any(w[1] and w[0] not in before for w in self._windows()):
                 return
         raise RuntimeError('no window appeared within 15 seconds')
+
+    def open_page(self, app, address):
+        """Hand the address to the browser, then look for the site in its address bar. The page itself is not read."""
+        front, _ = self._find(app)
+        if front[2][0] not in BROWSERS:
+            raise LookupError(f'{app} is not a web browser')
+        subprocess.Popen([psutil.Process(_owner(front[0])).exe(), address])
+        site = '.'.join(urlsplit(address).hostname.split('.')[-2:])
+        boxes = self.ui.CreatePropertyCondition(KIND, EDIT)
+        for _ in range(40):
+            time.sleep(.3)
+            try:
+                found = self.ui.ElementFromHandle(self._find(app)[0][0]).FindAllBuildCache(
+                    uia.TreeScope_Descendants, boxes, self.cache)
+                if any(site in (found.GetElement(i).GetCachedPropertyValue(VALUE) or '') for i in range(found.Length)):
+                    return True
+            except (LookupError, comtypes.COMError, win32gui.error):
+                continue        # still loading
+        return None
 
     def look(self, app):
         """Raises LookupError if the window is gone, TimeoutError if it is there but does not answer."""

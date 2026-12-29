@@ -43,6 +43,10 @@ class Desktop:
         self.done.append(('open', app))
         self.windows.setdefault(app, dict(app=app, title=app, controls=[]))
 
+    def open_page(self, app, address):
+        self.done.append(('page', app, address))
+        return True
+
     def look(self, app):
         if app not in self.windows:
             raise LookupError(app)
@@ -56,7 +60,7 @@ class Desktop:
         self.effects.get(target['name'], lambda: None)()
 
 
-class Rules(unittest.TestCase):
+class Helper(unittest.TestCase):
     def go(self, desktop, *replies, answer=True, **options):
         """Run the scripted replies. answer is True, False, or a function of (kind, text)."""
         self.asked, self.sent = [], []
@@ -76,6 +80,8 @@ class Rules(unittest.TestCase):
     def kinds(self):
         return [k for k, _ in self.asked]
 
+
+class Rules(Helper):
     def test_ordinary_task_needs_one_approval(self):
         d = Desktop(editor=[control('a', 'toggle', 'Dark mode', 'off'), control('b', 'text_field', 'Title', '')])
         ok, text = self.go(d, plan('editor'), look('editor'), act('editor', 1, 'switch', 'on'),
@@ -290,6 +296,66 @@ class Rules(unittest.TestCase):
         self.go(d, plan('app'), look('app'), act('app', 1, 'switch', 'on'), FINISH)
         for earlier, later in zip(self.sent, self.sent[1:]):
             self.assertTrue(later.startswith(earlier[:-1]))
+
+
+class Pages(Helper):
+    def page(self, address, **options):
+        d = Desktop(edge=[])
+        steps = call('propose_plan', apps=['edge'], steps=['Open https://mail.google.com/ in edge'], result='Open')
+        self.result = self.go(d, steps, call('open_page', app='edge', address=address), FINISH, **options)
+        return self.kinds(), d.done
+
+    def test_address_in_the_plan_needs_no_second_question(self):
+        self.assertEqual(self.page('https://mail.google.com/'), (['plan'], [('page', 'edge', 'https://mail.google.com/')]))
+
+    def test_any_other_address_asks(self):
+        for address in ('https://evil.example/?q=secret', 'https://mail.google.com/?send=1'):
+            self.assertEqual(self.page(address, answer=lambda kind, text: kind == 'plan'), (['plan', 'page'], []))
+            self.assertIn('because you said no', self.result[1])
+
+    def test_only_web_addresses(self):
+        for address in ('file:///C:/secret.txt', '--load-extension=x', 'javascript:alert(1)', 'mail.google.com', 'https://a b'):
+            self.assertEqual(self.page(address), (['plan'], []))
+
+
+class Simple(unittest.TestCase):
+    INSTALLED = ('edge', 'chrome', 'notepad', 'microsoft word')
+
+    def steps(self, task):
+        think = assistant.simple(task, self.INSTALLED.__contains__)
+        if think is None:
+            return None
+        found = []
+        while not found or found[-1][0] != 'finish':
+            block = think([dict(role='user', content='')])[1][0]
+            found.append((block.name, block.input))
+        return [v.get('address') or v['app'] for name, v in found if name.startswith('open')]
+
+    def test_understood_without_a_model(self):
+        gmail = 'https://mail.google.com/'
+        for task, expected in {'open edge and then gmail': ['edge', gmail], 'Open Gmail.': ['edge', gmail],
+                               'open gmail in chrome': ['chrome', gmail], 'open chrome, then open gmail': ['chrome', gmail],
+                               'please open Notepad and Microsoft Word': ['notepad', 'microsoft word'],
+                               'go to github.com': ['edge', 'https://github.com/'], 'start the notepad app': ['notepad'],
+                               'open notepad.exe': ['notepad']}.items():
+            self.assertEqual(self.steps(task), expected, task)
+
+    def test_everything_else_goes_to_the_model(self):
+        for task in ('open notepad and write a list', 'open the report Sam sent me', 'email Sam', 'open gmail and delete everything',
+                     'do not open edge', 'open'):
+            self.assertIsNone(self.steps(task), task)
+
+    def test_runs_with_one_approval_and_reports_failures(self):
+        d, asked = Desktop(), []
+        ask = lambda kind, text: asked.append((kind, text)) or True
+        ok, text = Session(d, assistant.simple('open edge and then gmail', lambda a: True), ask, careful=False).run('x')
+        self.assertTrue(ok)
+        self.assertEqual(d.done, [('open', 'edge'), ('page', 'edge', 'https://mail.google.com/')])
+        self.assertEqual([k for k, _ in asked], ['plan'])
+        self.assertIn('Open https://mail.google.com/ in edge', asked[0][1])
+        ok, text = Session(d, assistant.simple('open powershell', lambda a: True), ask, careful=False).run('x')
+        self.assertFalse(ok)
+        self.assertIn('Finch never uses powershell', text)
 
 
 class Request(unittest.TestCase):

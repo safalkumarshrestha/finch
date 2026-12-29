@@ -4,9 +4,10 @@ Neither Claude nor the text on screen is trusted. Every rule is checked here, ri
 acting. The windows (desktop), the model (think) and the person (ask) are passed in, so the
 rules can be tested without real apps, an account or anyone at the keyboard.
 
-desktop needs four methods:
+desktop needs five methods:
     apps() -> names of open apps
     open(app)
+    open_page(app, address) -> True if the browser shows that site, None if it could not be checked
     look(app) -> dict(app=real name, title=..., controls=[dict(uid, role, name, value, enabled,
                  optional options, optional secret)])
                  raises LookupError if there is no window, TimeoutError if it does not answer
@@ -14,6 +15,7 @@ desktop needs four methods:
 """
 import re
 from time import sleep
+from types import SimpleNamespace
 
 MODEL = 'claude-opus-5-6'
 MAX_ACTIONS, MAX_TURNS, MAX_DOLLARS, MAX_FAILURES = 40, 100, 0.50, 2
@@ -35,6 +37,13 @@ BLOCKED = re.compile(r'1password|bitwarden|keepass|lastpass|dashlane|nordpass|\b
                      r'securityhealth|credential|regedit|registry|terminal|powershell|\bpwsh\b|\bcmd\b|'
                      r'command pro(mpt|cessor)|anaconda.*prompt|consolewindowclass|mintty|\bbash\b|\bwsl\b|^run$|'
                      r'\bfinch\b', re.I)
+
+# For requests that need no model, see simple()
+BROWSERS = ('edge', 'microsoft edge', 'chrome', 'google chrome', 'firefox', 'brave', 'opera')
+SITES = {'gmail': 'https://mail.google.com/', 'google': 'https://www.google.com/', 'youtube': 'https://www.youtube.com/',
+         'google drive': 'https://drive.google.com/', 'google calendar': 'https://calendar.google.com/',
+         'google maps': 'https://www.google.com/maps', 'github': 'https://github.com/', 'wikipedia': 'https://www.wikipedia.org/',
+         'facebook': 'https://www.facebook.com/', 'linkedin': 'https://www.linkedin.com/', 'whatsapp web': 'https://web.whatsapp.com/'}
 
 SYSTEM = """You operate Windows apps for the person at this PC, through Finch.
 
@@ -70,6 +79,8 @@ TOOLS = [
           value=dict(type='string', description='Empty for press.'),
           hard_to_undo=dict(type='boolean')),
     _tool('open_app', 'Start an installed app, or bring it up if it is already open.', app=_text),
+    _tool('open_page', 'Open a web address in a browser that is already open. Put the full address in the plan when you know it.',
+          app=_text, address=dict(type='string', description='The full address, starting with https://')),
     _tool('finish', 'End the task and report to the person.',
           done=dict(type='string', description='What was done.'),
           not_done=dict(type='string', description='What was not done or needs an answer. Empty if nothing.')),
@@ -134,6 +145,7 @@ class Session:
         self.careful, self.stopped, self.wait = careful, stopped, wait
         self.log = log                  # receives one dict per event, see windows_apps.recorder
         self.allowed = None             # app names in the approved plan
+        self.plan = ''                  # the plan as the person saw it
         self.numbers = {}               # (app, uid) -> number shown to Claude, stable for the whole task
         self.seen = {}                  # app -> {number: control} as last shown to Claude
         self.record = []                # (description, True | False | None for could-not-check)
@@ -206,7 +218,7 @@ class Session:
         text = '\n'.join(f'{i}. {s}' for i, s in enumerate(steps, 1))
         if not self._approve('plan', f'{text}\n\nApps: {", ".join(apps)}\nResult: {result}'):
             raise Stop('You cancelled the plan.')
-        self.allowed = names
+        self.allowed, self.plan = names, text
         return 'Approved.'
 
     def look(self, app):
@@ -232,6 +244,25 @@ class Session:
         self.failures = 0
         self._note(f'Open {app}', True)
         return 'Opened. Use look to see it.'
+
+    def open_page(self, app, address):
+        name = self._app(app)
+        if not re.fullmatch(r'https?://[^\s"<>]+', address):
+            raise Refused('Give a full web address, starting with https://')
+        # An address can carry information out of this PC, so the person sees every one: in the plan, or now.
+        if (self.careful or address not in self.plan.split()) and not self._approve('page', f'Open this page in {app}?\n{address}'):
+            self.declined.append(f'Open {address}')
+            raise Refused('The person said no. Do not try another way to do this.')
+        self._count()
+        try:
+            shown = self.desktop.open_page(name, address)
+        except LookupError as e:
+            raise Refused(f'Nothing was done: {e}') from e
+        except Exception as e:
+            raise Failed(f'Could not open the page: {e}') from e
+        self.failures = 0
+        self._note(f'Open {address} in {app}', shown)
+        return 'Opened. Use look to see it.' if shown else 'Sent to the browser, but the page could not be confirmed. Use look.'
 
     def act(self, app, control, action, value, hard_to_undo):
         name = self._app(app)
@@ -374,7 +405,7 @@ class Session:
     def _use(self, call):
         result = dict(type='tool_result', tool_use_id=call.id)
         try:
-            if call.name not in ('propose_plan', 'look', 'open_app', 'act'):
+            if call.name not in ('propose_plan', 'look', 'open_app', 'open_page', 'act'):
                 raise Refused('Unknown tool.')
             result['content'] = getattr(self, call.name)(**call.input)
         except Refused as e:
@@ -386,6 +417,43 @@ class Session:
         except TypeError as e:
             result.update(content=f'Wrong inputs: {e}', is_error=True)
         return result
+
+
+def simple(task, can_open):
+    """Exact requests like "open edge and then gmail" need no model. Returns think(), or None if it is anything else."""
+    asked = re.fullmatch(r'(?:please )?(?:open|start|launch|go to) (.+?)[\s.!]*', ' '.join(task.split()), re.I)
+    if not asked:
+        return None
+    steps, browser = [], 'edge'
+
+    def add(name, **values):
+        if (name, values) not in steps:
+            steps.append((name, values))
+    for part in re.split(r',? and then |,? then |,? and |, ?', asked[1].casefold()):
+        part = _name(re.sub(r'^(?:open|start|launch|go to) |^(?:the|my) | (?:app|website)$', '', part.strip()))
+        inside = re.fullmatch(r'(.+) (?:in|on|with|using) (.+)', part)
+        if inside and inside[2] in BROWSERS:
+            part, browser = inside.groups()
+        address = SITES.get(part) or (f'https://{part}/' if re.fullmatch(r'(?:[a-z0-9-]+\.)+[a-z]{2,}', part) else None)
+        if address:
+            add('open_app', app=browser)
+            add('open_page', app=browser, address=address)
+        elif BLOCKED.search(part) or can_open(part):    # a blocked app is refused by Session, which says so
+            browser = part if part in BROWSERS else browser
+            add('open_app', app=part)
+        else:
+            return None
+    lines = [f'Open {v["address"]} in {v["app"]}' if 'address' in v else f'Open {v["app"]}' for _, v in steps]
+    calls = [('propose_plan', dict(apps=list(dict.fromkeys(v['app'] for _, v in steps)), steps=lines, result='They are open.')),
+             *steps, ('finish', dict(done='\n'.join(lines).replace('Open ', 'Opened '), not_done=''))]
+
+    def think(messages):
+        last = messages[-1]['content']
+        failed = isinstance(last, list) and last[0].get('is_error')
+        name, values = ('finish', dict(done='', not_done=last[0]['content'])) if failed else calls.pop(0)
+        return 'tool_use', [SimpleNamespace(type='tool_use', id=str(len(calls)), name=name, input=values)], 0.0
+    think.exact = True          # the plan shows every step word for word, so approving it is enough
+    return think
 
 
 def claude(client=None):

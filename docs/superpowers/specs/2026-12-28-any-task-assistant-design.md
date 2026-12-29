@@ -42,8 +42,12 @@ image, and makes its decisions with reinforcement learning (RL).
    - `look`: list a window's controls with their names, types and values
    - `act`: press, type, choose, switch or slide one listed control
    - `open_app`: start an installed app
+   - `open_page`: open a web address in a browser. You see the full address first, in the plan or as a question
    - `finish`: say what was done and what was not
 4. **Check.** Finch reads the control again after each action and tells Claude what really happened.
+
+**Exact "open" requests need no model.** "Open Edge and then Gmail" becomes a plan at once, free and in about a second.
+Anything not fully understood goes to Claude. Site names are a short list in `assistant.py`; other sites work by address.
 
 ## Safety rules, enforced by Finch and not left to Claude
 

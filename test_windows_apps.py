@@ -136,6 +136,12 @@ class RealWindow(unittest.TestCase):
                     self.desktop._start(name)
             start.assert_not_called()
 
+    def test_pages_only_open_in_a_browser(self):
+        with patch('windows_apps.subprocess.Popen') as run:
+            with self.assertRaisesRegex(LookupError, 'not a web browser'):
+                self.desktop.open_page('sample', 'https://example.com/')
+            run.assert_not_called()
+
     def test_blocked_app_is_left_out_of_the_list(self):
         plain = Windows()
         self.assertTrue([w for w in plain._windows() if w[1] == 'Sample form'])
