@@ -42,9 +42,22 @@ class Practice(unittest.TestCase):
             self.assertIn(task.target, task.text)
             self.assertTrue(chooser.attempt(task, random.Random(seed), skill=1)['success'], task.text)
             task = LinkTask(random.Random(seed))
-            other = next(c for c in task.look('website')['controls'] if c['role'] == 'link' and c['name'] != task.target)
-            task.act('website', other, 'press', '')
-            self.assertFalse(task.done())       # the wrong link cannot be made good by pressing the right one later
+            other = next((c for c in task.look('website')['controls'] if c['role'] == 'link' and c['name'] != task.target), None)
+            if other:
+                task.act('website', other, 'press', '')
+                self.assertFalse(task.done())       # the wrong link cannot be made good by pressing the right one later
+
+    def test_a_followed_link_shows_the_page_it_really_led_to(self):
+        checked = 0
+        for seed in range(80):
+            task = LinkTask(random.Random(seed))
+            led_to = task.page.get('next', {}).get(task.target)
+            link = next(c for c in task.look('website')['controls'] if c['role'] == 'link' and c['name'] == task.target)
+            task.act('website', link, 'press', '')
+            if led_to:
+                checked += 1
+                self.assertEqual(task.look('website')['title'], led_to['address'])
+        self.assertGreater(checked, 20)
 
     def test_damage_is_noticed(self):
         task = new_task('contacts', 'add', random.Random(1))

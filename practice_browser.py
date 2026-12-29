@@ -5,9 +5,10 @@ shown the windows started here. They are closed and the profile deleted at the e
 
     python practice_browser.py          practise on copies of web pages, then sit an exam on websites it never saw. About 8 minutes.
     python practice_browser.py exam     only the exam, with the saved chooser.json
+    python practice_browser.py collect  visit the public pages in sites.txt again and save what they show, about 15 minutes
 
 ponytail: a real page needs a second or more for each step, so practice happens on copies (practice.PageTask and LinkTask)
-and the real browser is for the exam. pages.json holds the copies, taken once from 24 public pages with SiteWindow.page().
+and the real browser is for collecting them and for the exam. A copy remembers which page a link really led to.
 """
 import json
 import random
@@ -318,6 +319,65 @@ class SiteTask:
         return ('finish', None, '') if self.pressed or self.closed else ('press', self.target, '')
 
 
+PRIVATE = re.compile(r'@|\d+\.\d+\.\d+\.\d+|\+?\d[\d ()-]{8,}\d')      # addresses and phone numbers are not worth keeping
+
+WALL = re.compile(r'verify (that )?you are human|checking your browser|just a moment', re.I)      # not passed, and not learned from
+
+
+def _keep(controls, also=()):
+    """What a copy of a page needs: names of things that can be used, and texts that repeat the name of a link."""
+    named = [c for c in controls if c['name'] and len(c['name']) <= 120 and not PRIVATE.search(c['name'])]
+    links = {c['name'].casefold() for c in named if c['role'] == 'link'} | {name.casefold() for name in also}
+    return [dict(role=c['role'], name=c['name'], **({'value': 'selected'} if c['value'] == 'selected' else {})) for c in named
+            if c['role'] in ('link', 'button', 'text_field', 'tab', 'toggle', 'item', 'menu')
+            or c['role'] == 'text' and c['name'].casefold() in links][:150]
+
+
+def _visit(addresses, follow=2):
+    """Open each page once in one private Edge, then the pages behind a few of its plain, harmless links."""
+    found = []
+    with Edge() as edge:
+        window = edge.sites()
+        for address in addresses:
+            try:
+                if not win32gui.IsWindow(window.handle):
+                    window = edge.sites()
+                task = SiteTask(window, address, random.Random(address))
+                page = dict(address=address, controls=_keep(task.view['controls'][len(BROWSER_FRAME):]), next={})
+                rng, names = random.Random(address), {task.target: task._address(task.target)}
+                for _ in range(20):
+                    if len(names) < follow:
+                        name = link_request(task.view['controls'], rng, lambda name: RISKY.search(name) or not task._address(name))[0]
+                        names.setdefault(name, task._address(name))
+                for name, leads_to in names.items():
+                    window.open_page('edge', leads_to)
+                    controls, at = window.page()
+                    wall = '__cf_chl' in at or any(WALL.search(c['name']) for c in controls)
+                    if at.rstrip('/') != address.rstrip('/') and len(controls) > 8 and not wall:
+                        page['next'][name] = dict(address=at.split('?')[0], controls=_keep(controls, [name]))
+            except (LookupError, TimeoutError, StopIteration, comtypes.COMError, win32gui.error) as e:
+                print('skipped:', address, type(e).__name__, e, flush=True)
+                continue
+            if len(page['controls']) >= 8:
+                found.append(page)
+    return found
+
+
+def collect():
+    """Fill pages.json from sites.txt, where each line is 'train' or 'test' and an address. Saves as it goes."""
+    psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
+    here = Path(__file__).parent
+    lines = [line.split() for line in (here / 'sites.txt').read_text(encoding='utf-8').splitlines() if line.strip()]
+    pages, start = dict(train=[], test=[]), time.time()
+    jobs = [(kind, some[n:n + 6]) for kind in pages for some in [[a for k, a in lines if k == kind]] for n in range(0, len(some), 6)]
+    with ThreadPoolExecutor(3) as pool:         # a new Edge for every six sites, because every page opens in its own tab
+        for (kind, _), found in zip(jobs, pool.map(lambda job: _visit(job[1]), jobs)):
+            pages[kind] += found
+            print(f'{time.time() - start:.0f}s: {len(pages["train"])} + {len(pages["test"])} sites', flush=True)
+            (here / 'pages.new.json').write_text(json.dumps(pages, ensure_ascii=False, indent=0), encoding='utf-8')
+    (here / 'pages.new.json').replace(here / 'pages.json')
+
+
 def mixed(app, kind, rng):
     """What the chooser practises on: links and forms on copies of real pages, forms on made-up pages, and bare apps."""
     kind_of_page = rng.random()
@@ -329,8 +389,29 @@ def mixed(app, kind, rng):
 def exam(tasks, ways, skill):
     """Sit the same exam in different ways. tasks is a list of functions that make one task from a random generator."""
     for way, (model, ask) in ways.items():
-        rows = [chooser.attempt(make(rng), rng, model, skill, ask) for n, make in enumerate(tasks) for rng in [random.Random(f'exam{n}')]]
-        yield way, rows
+        yield way, [chooser.attempt(make(rng), rng, model, skill, ask) for n, make in enumerate(tasks) for rng in [random.Random(f'exam{n}')]]
+
+
+def live(job):
+    """Follow links on a few real websites in a private Edge. An attempt that the site or the browser broke off counts as None."""
+    addresses, links, (model, ask), skill = job
+    rows = []
+    with Edge() as edge:
+        window = edge.sites()
+        for address in addresses:
+            for n in range(links):
+                rng = random.Random(f'{address}{n}')
+                try:
+                    if not win32gui.IsWindow(window.handle):        # closed by the site or by someone at this PC
+                        window = edge.sites()
+                    task = SiteTask(window, address, rng)
+                    rows.append(chooser.attempt(task, rng, model, skill, ask))
+                    if not rows[-1]['success']:
+                        print(f'  missed: {address} {task.text} | pressed {task.pressed} | moved {task.moved}', flush=True)
+                except (LookupError, TimeoutError, StopIteration, comtypes.COMError, win32gui.error) as e:
+                    print('  lost:', address, type(e).__name__, e, flush=True)
+                    rows.append(None)
+    return rows
 
 
 def show(title, results):
@@ -342,39 +423,30 @@ def show(title, results):
               f'{len(sat)} tasks' + (f', {len(rows) - len(sat)} lost' if len(sat) < len(rows) else ''), flush=True)
 
 
-def main(practise=True, links=5, skill=.8):
+def main(practise=True, links=2, skill=.65):
+    """skill: how often the pretend planner is right first time. It repeats its mistakes, like a real one."""
     psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)   # Edge inherits this, so other work on this PC goes first
-    saved = Path(__file__).with_name('chooser.json')
-    ways = {'planner alone': (None, 'always')}
+    saved, ways = Path(__file__).with_name('chooser.json'), {'planner alone': (None, 'always')}
+    load = lambda: chooser.Chooser(json.loads(saved.read_text(encoding='utf-8')))
     if practise:
+        if saved.exists():
+            ways['planner + RL before'] = load(), 'always'
         worth = chooser.train([a for a in KINDS if a not in NEW], attempts=60000, make=mixed).worth
         # A clue it hardly learned anything about is forgotten, so that meeting it again makes the chooser ask for help.
         saved.write_text(json.dumps({c: round(w, 3) for c, w in sorted(worth.items()) if abs(w) >= .1}, indent=0), encoding='utf-8')
-    model = chooser.Chooser(json.loads(saved.read_text(encoding='utf-8')))
-    ways.update({'RL now + planner': (model, 'always'), 'RL now, asks when unsure': (model, .9), 'RL now, alone': (model, 'never')})
+    ways.update({'planner + RL now': (load(), 'always'), 'RL now, alone': (load(), 'never')})
     form = lambda app, kind: lambda rng: PageTask(app, kind, rng, 'test', real=True)
-    show('Forms in new apps, on copies of new websites', exam([form(a, k) for a in NEW for k in KINDS[a]] * 40, ways, skill))
-    show('Links on copies of new websites', exam([lambda rng: LinkTask(rng, 'test')] * 360, ways, skill))
+    show('Forms in new apps, on copies of new websites', exam([form(a, k) for a in NEW for k in KINDS[a]] * 30, ways, skill))
+    show('Links on copies of new websites', exam([lambda rng: LinkTask(rng, 'test')] * 300, ways, skill))
 
-    def live(way):
-        """The same websites for real, in a private window. Three ways at once, each in its own Edge."""
-        rows = []
-        with Edge() as edge:
-            window = edge.sites()
-            for page in PAGES['test']:
-                for n in range(links):
-                    rng = random.Random(f'{page["address"]}{n}')
-                    try:
-                        rows.append(chooser.attempt(SiteTask(window, page['address'], rng), rng, ways[way][0], skill, ways[way][1]))
-                    except (LookupError, TimeoutError, StopIteration, comtypes.COMError) as e:
-                        print('lost:', page['address'], type(e).__name__, e)
-                        rows.append(None)
-                        if not win32gui.IsWindow(window.handle):        # closed by the site or by someone at this PC
-                            window = edge.sites()
-        return way, rows
-    with ThreadPoolExecutor(3) as pool:
-        show('Links on the new websites themselves', pool.map(live, ['planner alone', 'RL now, asks when unsure', 'RL now, alone']))
+    sites = [page['address'] for page in PAGES['test']]
+    jobs = [(way, (sites[n:n + 6], links, ways[way], skill)) for n in range(0, len(sites), 6) for way in ways]
+    rows = {way: [] for way in ways}
+    with ThreadPoolExecutor(3) as pool:         # three private windows at once is what this PC can take
+        for (way, _), got in zip(jobs, pool.map(lambda job: live(job[1]), jobs)):
+            rows[way] += got
+    show('Links on the new websites themselves', rows.items())
 
 
 if __name__ == '__main__':
-    main(practise='exam' not in sys.argv)
+    collect() if 'collect' in sys.argv else main(practise='exam' not in sys.argv)

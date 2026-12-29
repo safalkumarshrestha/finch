@@ -213,7 +213,8 @@ CLUTTER = {
                  text_field=['Find anything', 'Newsletter address'])}
 FRAME = ('Minimize', 'Maximize', 'Close')
 BROWSER_FRAME = (*FRAME, 'Close tab', 'New Tab', 'Back', 'Refresh')
-# The names of the buttons, links and fields on 24 real public pages, each visited once without an account.
+# The names of the buttons, links and fields on real public pages, and on the pages some of their links led to.
+# Collected by practice_browser.py collect, without an account.
 _saved = Path(__file__).with_name('pages.json')
 PAGES = json.loads(_saved.read_text(encoding='utf-8')) if _saved.exists() else {}
 _own = {*NAMES, 'Yes', 'No', 'Help', 'About', *(n for _, buttons, _, fields, others in LISTS.values() for n in (*buttons, *fields, *others)),
@@ -222,7 +223,8 @@ _own = {*NAMES, 'Yes', 'No', 'Help', 'About', *(n for _, buttons, _, fields, oth
 
 def _copy(controls):
     values = dict(text_field='', toggle='off')
-    return [dict(uid=('page', n), role=c['role'], name=c['name'], value=values.get(c['role']), enabled=True) for n, c in enumerate(controls)]
+    return [dict(uid=('page', n), role=c['role'], name=c['name'], value=c.get('value', values.get(c['role'])), enabled=True)
+            for n, c in enumerate(controls)]
 
 
 def framed(frame, page):
@@ -241,7 +243,7 @@ class PageTask:
         self.task, self.closed = new_task(app, kind, rng), False
         self.app, self.text = app, self.task.text
         if real:            # leaving out names the task itself uses, because two of the same could not be told apart
-            page = [c for c in _copy(rng.choice(PAGES[words])['controls']) if c['name'] not in _own]
+            page = [c for c in _copy(rng.choice(PAGES[words])['controls']) if c['name'] not in _own and c['role'] != 'text']
             cut = rng.randrange(len(page) + 1)
             self.above, self.below = page[max(0, cut - 30):cut], page[cut:cut + 30]
         else:
@@ -278,7 +280,7 @@ class PageTask:
 
 def link_request(controls, rng, avoid=lambda name: False):
     """Pick one link that can be told apart by its name, and ask for it the way a person might: (name, request)."""
-    seen = Counter(c['name'].casefold() for c in controls)
+    seen = Counter(c['name'].casefold() for c in controls if c['role'] != 'text')       # a link's own label is not a second link
     name = rng.choice([c['name'] for c in controls if c['role'] == 'link' and seen[c['name'].casefold()] == 1
                        and 2 < len(c['name']) <= 60 and '"' not in c['name'] and not avoid(c['name'])])
     return name, rng.choice(['Open "{}"', 'Go to "{}"', 'Show me "{}"', 'Click "{}"', 'Open the {} page', 'Go to {}']).format(name)
@@ -289,8 +291,16 @@ class LinkTask:
     app = 'website'
 
     def __init__(self, rng, words='train'):
-        self.page, self.next = rng.sample(PAGES[words], 2)
-        self.target, self.text = link_request(self.page['controls'], rng)
+        self.page = rng.choice(PAGES[words])
+        here = {c['name'] for c in self.page['controls'] if c['role'] == 'link'}        # a long page is cut short
+        visited = {name: page for name, page in self.page.get('next', {}).items() if name in here}      # really followed
+        only = visited if visited and rng.random() < .5 else None
+        self.target, self.text = link_request(self.page['controls'], rng, lambda name: only is not None and name not in only)
+        self.next = visited.get(self.target)
+        if not self.next:       # not followed: show another page of that site, which often has the link's name as its heading
+            other = rng.choice([*visited.values()] or PAGES[words])
+            heading = [dict(role='text', name=self.target)] if rng.random() < .5 else []
+            self.next = dict(address=other['address'], controls=heading + other['controls'])
         self.pressed, self.closed = [], False
 
     def look(self, app):

@@ -90,6 +90,14 @@ class RealSites(unittest.TestCase):
     LINKS = {'Guide': 'https://site.org/guide', 'Home': 'https://site.org/', 'Subscribe': 'https://site.org/join', 'Setup.exe': 'https://site.org/a',
              'Manual': 'https://site.org/manual.pdf', 'Write to us': 'mailto:a@site.org', 'Run': 'javascript:alert(1)', 'Top': 'https://site.org/x#top'}
 
+    def test_a_copy_keeps_what_practice_needs_and_nothing_private(self):
+        control = lambda role, name, value=None: dict(role=role, name=name, value=value)
+        kept = pb._keep([control('link', 'News'), control('text', 'NEWS'), control('text', 'A long story'), control('text', 'Opened'),
+                         control('link', 'write@site.org'), control('button', 'Call +1 (555) 010-9999'), control('link', 'Your IP is 10.0.0.1'),
+                         control('tab', 'Today', 'selected'), control('text_field', 'Search', 'what someone typed')], ['Opened'])
+        self.assertEqual(kept, [dict(role='link', name='News'), dict(role='text', name='NEWS'), dict(role='text', name='Opened'),
+                                dict(role='tab', name='Today', value='selected'), dict(role='text_field', name='Search')])
+
     def test_only_plain_harmless_links_are_followed(self):
         links, pressed = self.LINKS, []
 

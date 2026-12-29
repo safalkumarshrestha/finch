@@ -28,7 +28,7 @@ ROLES = {'press': ('button', 'link', 'menu', 'tab', 'item'), 'type': ('text_fiel
 
 # ponytail: English word list, so it misses other languages and odd wording. Step-by-step mode
 # and Claude's own hard_to_undo flag cover the gap. Add words here when a test finds one.
-RISKY = re.compile(r"\b(send|delete|remove|erase|discard|don.t save|reset|uninstall|install|buy|purchase|order|pay|"
+RISKY = re.compile(r"\b(send|donate|delete|remove|erase|discard|don.t save|reset|uninstall|install|buy|purchase|order|pay|"
                    r"payment|check ?out|subscribe|unsubscribe|transfer|post|publish|share|submit|sign out|log out|"
                    r"replace|overwrite|empty|permanently|accept|agree|authori[sz]e|allow|grant|shut ?down|restart|"
                    r"call|upload|invite|format disk|clear (all|history|data))\b|\.(exe|msi|bat|cmd|ps1|vbs|reg|lnk)\b", re.I)

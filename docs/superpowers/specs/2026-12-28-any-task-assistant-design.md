@@ -123,6 +123,23 @@ The results in the sections around this one were measured before these changes.
 
 ### Practice on web pages, in private Edge windows
 
+**Since 2026-12-29: practice from real visits.** `python practice_browser.py collect` opens each public site in `sites.txt` in a
+private Edge, follows two plain, harmless links, and saves what each page showed. Kept: names of links, buttons and fields,
+no email addresses or phone numbers, nothing typed, no pages behind a "verify you are human" check. 142 sites were usable,
+116 to practise on and 26 kept for the exam, plus 265 pages that the links really led to. A copied link now leads to that
+page, where its name is often still on screen. Before, it led to a random page, so RL could not learn when it had arrived.
+
+Exam, on the 26 sites never practised on, with a pretend planner that is right 65% of the time and repeats its mistakes:
+
+| | Links, live in Edge (about 50) | Links, copies (300) | Forms in new apps on copies (270) |
+|---|---|---|---|
+| Planner alone | 82% | 73% | 75%, damage 18% |
+| Planner + RL before this | 54% | 64% | 97%, damage 0.7% |
+| Planner + RL now | 83% | 89% | 96%, damage 0% |
+| RL now, alone | **90%**, no planner calls | 90% | 38% |
+
+The earlier results below were measured on 16 practice sites.
+
 RL trained on bare apps could not cope with the links, search boxes and window buttons around a task on a web page. In a real
 private browser it finished 65% with 34% damage, no better than the planner alone. After practising on copies of pages it
 finished 97% with no damage (about 90 tasks each, made-up pages). Practising in the browser itself added nothing
