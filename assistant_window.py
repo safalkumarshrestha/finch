@@ -7,19 +7,22 @@ from tkinter import ttk
 
 import assistant
 import brain
+import builder
 import voice
 
 RECORDINGS = Path.home() / '.finch' / 'recordings'
 HEADINGS = {'plan': 'Is this plan right?', 'risky': 'Careful: check this step', 'app': 'Use another app?',
-            'action': 'Do this step?', 'page': 'Open this web page?'}
+            'action': 'Do this step?', 'page': 'Open this web page?', 'paste': 'Your turn'}
+BUTTONS = {'plan': ('Start', 'Cancel'), 'paste': ('I copied the answer', 'Stop here')}
 
 
 def connect(task):
-    """Real windows, and what does the thinking: nothing for simple tasks, else Claude if signed in, else the free model on this PC.
+    """Real windows, and what does the thinking: the builder for a website, nothing for simple tasks, else Claude if signed in, else the free model on this PC.
     Runs on the worker thread, which UI Automation needs."""
     from windows_apps import Windows
     desktop = Windows()
-    return desktop, assistant.simple(task, desktop.can_open) or (assistant.claude() if assistant.signed_in() else brain.Brain())
+    return desktop, builder.wanted(task) or assistant.simple(task, desktop.can_open) or (
+        assistant.claude() if assistant.signed_in() else brain.Brain())
 
 
 def record(desktop):
@@ -140,7 +143,7 @@ class App:
             options = dict(log=self.record(desktop)) if save else {}
             kind = getattr(think, 'session', None)
             if kind:
-                self.inbox.put(('status', 'Working with the model on this PC...'))
+                self.inbox.put(('status', 'Working...'))
             session = (kind or assistant.Session)(desktop, think if kind else thinking, ask, report, careful and not exact,
                                                   self.stop.is_set, **options)
             finished, text = session.run(task)
@@ -177,7 +180,7 @@ class App:
             return
         self.answer = answer
         self.panel['text'] = HEADINGS[kind]
-        self.yes['text'], self.no['text'] = ('Start', 'Cancel') if kind == 'plan' else ('Allow', "Don't allow")
+        self.yes['text'], self.no['text'] = BUTTONS.get(kind, ('Allow', "Don't allow"))
         self.write(self.question, text)
         self.panel.grid(row=4, sticky='ew')
         self.root.update_idletasks()

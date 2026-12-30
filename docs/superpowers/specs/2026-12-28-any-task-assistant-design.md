@@ -166,6 +166,28 @@ websites not used so far.
 Recordings are off unless you tick the box. They stay in `.finch/recordings` in your user folder: `steps.jsonl` (what was on
 screen, the action, the result) and one picture per step, with password fields painted over.
 
+## Building websites (`builder.py`)
+
+One sentence, or a details file, becomes a one-page website in `~/Finch sites/<name>`. In the assistant's window, "build a website
+for ..." does the same. The AI plans the page and writes it. Finch opens each version in a hidden private Edge window without
+internet, measures it, and lists what is wrong. RL picks the next request: the whole page, one part, the colours, the full style, or stop.
+What is still wrong after 12 requests, Finch writes plainly itself.
+
+- Writers: `gemma:7b` on this PC, or the Gemini API (not tried, there is no key). With the ChatGPT, Claude and Gemini websites the person
+  pastes, sends and copies, because the terms of ChatGPT and Claude do not let a program do that, in private windows too.
+- Nothing the AI writes can run or load: no scripts, nothing from outside. Links, emails and phone numbers it makes up are removed, and
+  words it added are listed for the person to check.
+- Practice is on made-up people. The exam is 8 made-up pages of kinds it never practised, all written by `gemma:7b`:
+
+| Who picks the next request | Pieces right | Pages fully right | Requests a page | Tokens a page |
+|---|---|---|---|---|
+| RL, after 13 practice builds | 98% | 7 of 8 | 4.5 | 1,038 |
+| Rule: whole page, then repair | 92% | 5 of 8 | 7.2 | 1,733 |
+| The same rule, asking for colours only | 92% | 5 of 8 | 5.4 | 1,094 |
+
+Eight pages is a small exam, so a difference of a page or two can be luck. In an earlier exam with softer checks all three got 98%, and the last
+rule needed the fewest requests (5.1, against 5.5 for RL).
+
 ## Build notes
 
 - New file `assistant.py`, with a small approval window like Finch's existing panels. Portable's command box
