@@ -1,6 +1,7 @@
 """Listen for one spoken instruction. The speech model runs on this PC, and no sound is saved or sent anywhere."""
 import os
 import subprocess
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
@@ -78,6 +79,8 @@ def _record(status, stopped):
 
 def windows_listen():
     """The recogniser built into Windows. Far less accurate, used only when the speech model is not installed."""
+    if sys.platform != 'win32':
+        raise RuntimeError('Install faster-whisper and sounddevice for voice input on this platform.')
     exe=Path(os.environ['SystemRoot'])/'System32/WindowsPowerShell/v1.0/powershell.exe'
     p=subprocess.run([str(exe),'-NoProfile','-NonInteractive','-Command',SCRIPT],
         capture_output=True,encoding='utf-8',errors='replace',timeout=20,creationflags=0x08000000)

@@ -1,4 +1,4 @@
-FINCH 3.35   /   Native inspection and reviewed control
+FINCH 0.1   /   Native inspection and reviewed control
 These are source adapters. There is no signed APK, IPA or auto-installer.
 The desktop inspector and exported JSON are read-only. The separate
 desktop routine panel and Android service can apply reviewed changes

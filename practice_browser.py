@@ -252,9 +252,14 @@ class WebTask(PageTask):
             self.window.act('practice', control, action, value)
         except LookupError:
             pass                        # it changed or cannot be used, so nothing happened
-        # Edge can be slow to show a change, but most presses that change nothing should not cost a wait.
-        self._settle(lambda view: plain(view['controls'])[-len(before):] != before,
-                     lambda: .3 if self.task.look(self.app) == truth else 4)
+        # Edge can be slow to show a change, and the page to report one, but most presses that change nothing should not cost a wait.
+        told, seen = lambda: self.task.look(self.app) != truth, []
+
+        def ready(view):
+            if plain(view['controls'])[-len(before):] != before:
+                seen.append(True)
+            return seen and told()
+        self._settle(ready, lambda: 4 if seen or told() else .3)
 
 
 class SiteTask:

@@ -1,4 +1,4 @@
-FINCH 1.3   /   DESKTOP BROWSER EXTENSION
+FINCH 0.1   /   DESKTOP BROWSER EXTENSION
 
 Setup
 Extract Finch.zip. Open chrome://extensions or edge://extensions.

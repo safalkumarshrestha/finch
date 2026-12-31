@@ -1,5 +1,6 @@
 """Practice pages in a real private Edge: Finch reads them correctly, sees nothing else, and leaves nothing behind."""
 import random
+import time
 import unittest
 from pathlib import Path
 
@@ -33,6 +34,19 @@ class Browser(unittest.TestCase):
         self.assertEqual(self.window.apps(), ['practice'])
         with self.assertRaises(LookupError):
             self.window.look('explorer')
+
+    def test_a_busy_pc_reports_later_than_it_shows(self):
+        task = self.task('contacts', 'add')
+        told = task.task.act
+        def late(app, control, action, value):
+            time.sleep(.6 * (action != 'press'))
+            return told(app, control, action, value)
+        task.task.act = late
+        for _ in range(2):              # open the form, then fill in the first field
+            action, name, value = task.best()
+            task.act('contacts', next(c for c in task.look('contacts')['controls'] if c['name'] == name and c['role'] != 'text'), action, value)
+        self.assertNotEqual(action, 'press')
+        self.assertIn((name, value), [(c['name'], c['value']) for c in task.task.look('contacts')['controls']])
 
     def test_finch_reads_what_the_app_really_shows(self):
         def shown(view, only=None):

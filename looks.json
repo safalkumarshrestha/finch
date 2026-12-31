@@ -1,0 +1,14 @@
+{
+ "gallery": 0.03,
+ "gallery with photos": 0.03,
+ "bento": -0.1413,
+ "bento with photos": -0.1413,
+ "poster": 0.0291,
+ "poster with photos": 0.0291,
+ "night": 0.0282,
+ "night with photos": 0.0282,
+ "swipe": 0.0274,
+ "swipe with photos": 0.0274,
+ "split": 0.0266,
+ "split with photos": 0.0266
+}

@@ -3,6 +3,7 @@ psutil>=5.9,<8
 pywin32>=306
 -r workbench-requirements.txt
 Pillow>=10
+pypdf>=6,<8
 anthropic>=2.25,<3
 faster-whisper>=1.2,<2
 sounddevice>=0.5,<1

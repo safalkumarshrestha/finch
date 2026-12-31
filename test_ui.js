@@ -36,7 +36,7 @@ async function check(userAgent,desktop){
  const requests=[];
  const chrome={runtime:{sendMessage:(id,m,respond)=>{requests.push(m);respond({ok:true,channel:m.channel})}}};
  const context=vm.createContext({chrome,Worker,confirm:()=>true,SpeechRecognition:Speech,URL,setTimeout:fn=>setImmediate(fn),document,getComputedStyle:()=>({visibility:"visible",opacity:"1"}),navigator:{userAgent},location:{origin:"http://127.0.0.1:8765",hostname:desktop?"127.0.0.1":"phone",protocol:"http:"},
-  fetch:async()=>({ok:true,json:async()=>({token:"t"})}),
+  fetch:async()=>({ok:true,json:async()=>({token:String(Math.random())})}),
   localStorage:{getItem:()=>store,setItem:(_,v)=>store=v}});
  for(const file of ["policy","engine","perception","vision","loop","experience","graph","discovery","runtime","semantic","intent","agent","app","bridge","viewer","ledger","dashboard"])vm.runInContext(fs.readFileSync("Portable/"+file+".js","utf8"),context);
  await new Promise(r=>setImmediate(r));

@@ -2,3 +2,6 @@
 __pycache__/
 *.pyc
 release-results.json
+build/
+dist/
+*.spec

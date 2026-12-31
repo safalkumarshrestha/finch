@@ -1,6 +1,7 @@
 """The free brain does whole tasks under Session's rules, and stops honestly when it cannot. The model is pretended here."""
 import json
 import random
+import secrets
 import unittest
 import urllib.error
 from unittest.mock import patch
@@ -9,6 +10,8 @@ import brain
 import chooser
 from assistant import Stop
 from practice import KINDS, new_task
+
+SECRET = secrets.token_hex(8)       # a new one each time, so no fixed one is in the code
 
 
 def reply(value):
@@ -93,11 +96,11 @@ class Working(unittest.TestCase):
     def test_passwords_and_window_buttons_are_never_offered(self):
         task, offered = new_task('contacts', 'add', random.Random(1)), []
         look = task.look
-        more = [dict(uid='p', role='text_field', name='Password', value='hunter2', enabled=True, secret=True),
+        more = [dict(uid='p', role='text_field', name='Password', value=SECRET, enabled=True, secret=True),
                 dict(uid='x', role='button', name='Close', value=None, enabled=True)]
         task.look = lambda app: (lambda v: dict(v, controls=v['controls'] + more))(look(app))
         self.run_task(task, lambda options: offered.extend(options) or [task.best()])
-        self.assertNotIn('hunter2', str(self.mind.screens))
+        self.assertNotIn(SECRET, str(self.mind.screens))
         self.assertFalse({o[1] for o in offered} & {'Password', 'Close'})
 
 

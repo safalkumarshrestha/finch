@@ -1,10 +1,12 @@
 """Drives a real window that this test opens and closes itself. Skipped where pywin32 or comtypes is missing."""
 import json
 import re
+import secrets
 import subprocess
 import tempfile
 import time
 import unittest
+from pathlib import Path
 from types import SimpleNamespace as NS
 from unittest.mock import patch
 try:
@@ -14,12 +16,14 @@ except ImportError:
     Windows = object
 from assistant import Session
 
+SECRET = secrets.token_hex(8)       # a new one each time, so no fixed one is in the code
 FORM = r"""
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 $f = New-Object System.Windows.Forms.Form -Property @{ Text='Sample form'; Width=460; Height=420; StartPosition='CenterScreen' }
 function Add($type, $props) { $c = New-Object "System.Windows.Forms.$type" -Property $props; $f.Controls.Add($c); $c }
+$f.KeyPreview = $true; $f.Add_KeyDown({ if ($_.KeyCode -eq 'Return') { $status.Text = 'Status: entered ' + $f.ActiveControl.Text } })
 $title = Add TextBox @{ AccessibleName='Project title'; Left=120; Top=10; Width=200 }
-$null = Add TextBox @{ AccessibleName='Secret code'; Left=120; Top=40; Width=200; Text='hunter2'; UseSystemPasswordChar=$true }
+$null = Add TextBox @{ AccessibleName='Secret code'; Left=120; Top=40; Width=200; Text='SECRET'; UseSystemPasswordChar=$true }
 $null = Add CheckBox @{ Text='Notifications'; Left=120; Top=70; Width=200 }
 $null = Add RadioButton @{ Text='Landscape'; Left=120; Top=100; Width=120 }
 $combo = Add ComboBox @{ AccessibleName='Language'; Left=120; Top=130; Width=200; DropDownStyle='DropDownList' }
@@ -31,6 +35,9 @@ $apply = Add Button @{ Text='Apply'; Left=120; Top=290; Width=90 }
 $apply.Add_Click({ $status.Text = 'Status: applied ' + $title.Text + ' in ' + $combo.Text })
 $clear = Add Button @{ Text='Tidy'; Left=220; Top=290; Width=90 }
 $clear.Add_Click({ if ([System.Windows.Forms.MessageBox]::Show($f, 'Delete all notes permanently?', 'Please confirm', 'YesNo') -eq 'Yes') { $notes.Text = ''; $status.Text = 'Status: cleared' } })
+$keep = Add Button @{ Text='Keep'; Left=20; Top=290; Width=90 }
+$keep.Add_Click({ $d = New-Object System.Windows.Forms.SaveFileDialog -Property @{ FileName='suggested.txt'; InitialDirectory=$env:TEMP; OverwritePrompt=$false }
+    if ($d.ShowDialog($f) -eq 'OK') { $status.Text = 'Status: kept as ' + $d.FileName } })
 $null = Add Button @{ Text='Not ready'; Left=320; Top=290; Width=100; Enabled=$false }
 $t = New-Object System.Windows.Forms.Timer -Property @{ Interval = 60000 }
 $t.Add_Tick({ [Environment]::Exit(0) }); $t.Start()
@@ -41,7 +48,7 @@ $t.Add_Tick({ [Environment]::Exit(0) }); $t.Start()
 @unittest.skipIf(Windows is object, 'Needs Windows with pywin32 and comtypes')
 class RealWindow(unittest.TestCase):
     def setUp(self):
-        self.form = subprocess.Popen(['powershell', '-NoProfile', '-STA', '-Command', FORM], creationflags=0x08000000)
+        self.form = subprocess.Popen(['powershell', '-NoProfile', '-STA', '-Command', FORM.replace('SECRET', SECRET)], creationflags=0x08000000)
         self.addCleanup(self.form.wait)
         self.addCleanup(self.form.kill)
         form = self.form.pid
@@ -94,12 +101,66 @@ class RealWindow(unittest.TestCase):
         self.assertEqual([k for k, _ in asked], ['plan', 'risky'])
         self.assertIn('Yes', asked[1][1])
         self.assertEqual([e['outcome'] for e in events if e['event'] == 'result'], ['worked'] * 8 + ['declined', 'worked'])
-        self.assertNotIn('hunter2', sent[0] + json.dumps(events))
+        self.assertNotIn(SECRET, sent[0] + json.dumps(events))
         now = self.values()
         self.assertEqual({k: now[k] for k in ('Project title', 'Notifications', 'Landscape', 'Language', 'Volume')},
                          {'Project title': 'Atlas', 'Notifications': 'on', 'Landscape': 'on', 'Language': 'Nepali', 'Volume': '75'})
         self.assertIn('Status: applied Atlas in Nepali', now)
         self.assertEqual(now['Notes'].split(), ['old', 'notes', 'and', 'new'])
+
+    def test_a_name_typed_into_a_save_window_is_the_name_it_gets(self):
+        def named(name, role):
+            for _ in range(40):
+                hits = [c for c in self.desktop.look('sample')['controls'] if c['name'].replace('&', '') == name and c['role'] == role]
+                if hits:
+                    return hits[0]
+                time.sleep(.2)
+            self.fail(f'no {name}')
+        folder = tempfile.gettempdir()
+        self.desktop.act('sample', named('Keep', 'button'), 'press', '')
+        self.desktop.act('sample', named('File name:', 'text_field'), 'type', folder + '\\shopping.txt')
+        self.desktop.act('sample', named('Save', 'button'), 'press', '')
+        time.sleep(1.5)
+        self.assertEqual([n for n in self.values() if n.startswith('Status')], ['Status: kept as ' + folder + '\\shopping.txt'])
+
+    def test_enter_goes_to_the_right_field(self):
+        title = {c['name']: c for c in self.desktop.look('sample')['controls']}['Project title']
+        self.desktop.act('sample', title, 'type', 'Atlas')
+        title = {c['name']: c for c in self.desktop.look('sample')['controls']}['Project title']
+        self.desktop.act('sample', title, 'enter', '')
+        time.sleep(.5)
+        self.assertIn('Status: entered Atlas', self.values())
+
+    def test_an_app_that_calls_itself_something_else_is_found_by_its_name_in_the_start_menu(self):
+        """The window of Clock says its program is called Time."""
+        clock = [(1, 'Clock', ['time', 'time.exe'], 'ApplicationFrameWindow')]
+        plain = Windows()
+        plain.installed = [('clock', 'Some.Alarms!App'), ('calculator', 'Some.Sums!App')]
+        with patch.object(plain, '_windows', return_value=clock), patch('windows_apps._owner', return_value=7), patch('windows_apps._app_id', return_value='Some.Alarms!App'):
+            self.assertEqual(plain._find('clock')[0], clock[0])
+            with self.assertRaises(LookupError):
+                plain._find('calculator')
+
+    def test_controls_of_store_apps(self):
+        """Time wheels, day buttons and lists as the Clock and Calculator apps offer them."""
+        import windows_apps as w
+
+        def element(kind, name, **has):
+            values = {w.KIND: kind, w.NAME: name, w.ENABLED: True, **{getattr(w, k): v for k, v in has.items()}}
+            return NS(GetCachedPropertyValue=values.get, GetRuntimeId=lambda: (1, 2))
+        read = lambda *a, **k: {x: y for x, y in (self.desktop._read(element(*a, **k)) or {}).items() if x in ('role', 'value')}
+        self.assertEqual(read(50025, 'hours', HAS_VALUE=True, VALUE='07'), dict(role='text_field', value='07'))
+        self.assertEqual(read(50025, 'a panel'), {})
+        self.assertEqual(read(50007, 'Sunday', HAS_TOGGLE=True, TOGGLE=1), dict(role='toggle', value='on'))
+        self.assertEqual(read(50007, 'a file', HAS_TOGGLE=True, HAS_SELECT=True, SELECTED=False), dict(role='item', value=None))
+        chosen = NS(GetCurrentSelection=lambda: NS(Length=1, GetElement=lambda i: NS(CurrentName='Feet')))
+        with patch.object(self.desktop, '_pattern', side_effect=lambda e, name: chosen if name == 'Selection' else None):
+            self.assertEqual(read(50003, 'Input unit'), dict(role='dropdown', value='Feet'))
+
+    def test_a_pop_up_label_is_not_the_app(self):
+        label, menu, clock = (3, 'Timer', ['clock'], 'Xaml_WindowedPopupClass'), (2, '', ['clock'], 'Popup'), (1, 'Clock', ['clock'], 'ApplicationFrameWindow')
+        with patch.object(self.desktop, '_windows', return_value=[label, menu, clock]):
+            self.assertEqual(self.desktop._find('clock'), (clock, [label, menu]))
 
     def test_refusals(self):
         by_name = {c['name']: c for c in self.desktop.look('sample')['controls']}
@@ -153,6 +214,92 @@ class RealWindow(unittest.TestCase):
         plain = Windows()
         self.assertTrue([w for w in plain._windows() if w[1] == 'Sample form'])
         self.assertFalse([a for a in plain.apps() if 'powershell' in a])
+
+
+FIELDS = """<!doctype html><meta charset=utf-8><title>All fields</title><form onsubmit="event.preventDefault();document.querySelector('output').value='Sent '+[...new FormData(this)].map(x=>x.join('=')).join(' ')">
+<p><label>Arrival <input type=date name=day></label> <label>At <input type=time name=time></label>
+<p><label>Meeting <input type=datetime-local name=both></label> <label>Guests <input type=number name=guests min=1 max=9></label>
+<p><label><input type=radio name=size value=s>Small</label> <label><input type=radio name=size value=l>Large</label> <label><input type=checkbox name=news checked>News</label>
+<p><label>Country <select name=country><option>Nepal<option>India<option>Peru</select></label>
+<p><label>Search <input role=combobox aria-expanded=false aria-autocomplete=list name=q></label> <label>City <input list=c name=city></label><datalist id=c><option>Pokhara</datalist>
+<p><label>Leaving <input name=leaving onkeydown="this.typed=1" onblur="if(!this.typed)this.value=''"></label>
+<p><label>Note <textarea name=note></textarea></label> <button>Book</button><p><output></output></form>"""
+
+
+@unittest.skipIf(Windows is object, 'Needs Windows with pywin32 and comtypes')
+class WebForm(unittest.TestCase):
+    def test_half_a_form_is_not_sent(self):
+        """Some pages throw away what no key was pressed for, at the moment Submit is pressed and without showing it."""
+        import practice_browser
+        page = """<!doctype html><meta charset=utf-8><title>All fields</title><form onsubmit="event.preventDefault();if(this.day.seen!=this.day.value)this.day.value='';document.querySelector('output').value+='Sent '+this.day.value+'. '">
+<label>Day <input name=day onkeyup="this.seen=this.value"></label> <button>Submit</button> <output></output></form>"""
+        with practice_browser.Edge() as edge, tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'form.html'
+            path.write_text(page, encoding='utf-8')
+            edge._open('--window-size=1100,900', path.as_uri())
+            window = practice_browser.SiteWindow(edge._wait_for(lambda title: 'All fields' in title), edge)
+            time.sleep(1)
+            session = Session(window, None, lambda kind, text: True, careful=False)
+            session.allowed = {'edge'}
+            session.look('edge')
+
+            def do(action, name, value=''):
+                session.known = dict(session.seen)
+                session.act('edge', next(n for n, c in session.seen['edge'].items() if c['name'] == name and c['role'] != 'text'), action, value, False)
+            do('type', 'Day', '5 March')
+            do('press', 'Submit')
+            said = ' '.join(c['name'] for c in window.look('edge')['controls'] if c['name'].startswith('Sent'))
+        self.assertEqual(said, 'Sent 5 March.')
+
+    def test_a_full_hour_is_really_filled_in(self):
+        """Windows says 0 for a part that is still empty."""
+        import practice_browser
+        page = """<!doctype html><meta charset=utf-8><title>All fields</title><form onsubmit="event.preventDefault();document.querySelector('output').value='Sent '+this.at.value+' '+this.kids.value">
+<label>At <input name=at type=time required></label> <label>Kids <input name=kids type=number min=0 max=9 required></label> <button>Submit</button> <output></output></form>"""
+        with practice_browser.Edge() as edge, tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'form.html'
+            path.write_text(page, encoding='utf-8')
+            edge._open('--window-size=1100,900', path.as_uri())
+            window = practice_browser.SiteWindow(edge._wait_for(lambda title: 'All fields' in title), edge)
+            time.sleep(1)
+            session = Session(window, None, lambda kind, text: True, careful=False)
+            session.allowed = {'edge'}
+            session.look('edge')
+            self.assertEqual({c['value'] for c in session.seen['edge'].values() if c['role'] == 'slider'}, {''})
+            for action, name, value in (('slide', 'Hours At', '7'), ('slide', 'Minutes At', '0'), ('slide', 'AM/PM At (1 is AM, 2 is PM)', '2'), ('slide', 'Kids', '0'), ('press', 'Submit', '')):
+                session.known = dict(session.seen)
+                session.act('edge', next(n for n, c in session.seen['edge'].items() if c['name'] == name and c['role'] != 'text'), action, value, False)
+            said = ' '.join(c['name'] for c in window.look('edge')['controls'] if c['name'].startswith('Sent'))
+        self.assertEqual(said, 'Sent 19:00 0')
+
+    def test_every_kind_of_field_can_be_filled_in(self):
+        """The steps go through Session, so each one is also checked."""
+        import practice_browser
+        steps = [('slide', 'Month Arrival', '1'), ('slide', 'Day Arrival', '8'), ('slide', 'Year Arrival', '2027'), ('slide', 'Hours At', '6'), ('slide', 'Minutes At', '30'),
+                 ('slide', 'AM/PM At (1 is AM, 2 is PM)', '2'), ('slide', 'Guests', '4'), ('press', 'Large', ''), ('press', 'News', ''), ('choose', 'Country', 'Peru'),
+                 ('type', 'Search', 'momo'), ('type', 'City', 'Bandipur'), ('type', 'Leaving', '9 Jan é'), ('type', 'Note', 'window seat'),
+                 ('press', 'Book', '')]
+        with practice_browser.Edge() as edge, tempfile.TemporaryDirectory() as folder:
+            page = Path(folder) / 'form.html'
+            page.write_text(FIELDS, encoding='utf-8')
+            edge._open('--window-size=1100,900', page.as_uri())
+            window = practice_browser.SiteWindow(edge._wait_for(lambda title: 'All fields' in title), edge)
+            time.sleep(1)
+            session = Session(window, None, lambda kind, text: True, careful=False)
+            session.allowed = {'edge'}
+            session.look('edge')
+            self.assertNotIn(('text_field', 'Arrival'), [(c['role'], c['name']) for c in session.seen['edge'].values()])       # only its parts take a date
+            for action, name, value in steps:
+                with self.subTest(name):
+                    session.known = dict(session.seen)
+                    number = [n for n, c in session.seen['edge'].items() if c['name'] == name and c['role'] != 'text']
+                    self.assertTrue(number, [(c['role'], c['name']) for c in session.seen['edge'].values()])
+                    session.act('edge', number[0], action, value, False)
+            text = window.read('edge')
+            said = ' '.join(c['name'] for c in window.look('edge')['controls'] if c['name'].startswith('Sent'))
+        self.assertEqual(said, 'Sent day=2027-01-08 time=18:30 both= guests=4 size=l country=Peru q=momo city=Bandipur leaving=9 Jan é note=window seat')
+        self.assertIn('Arrival', text)
+        self.assertIn('Country', text)
 
 
 if __name__ == '__main__':

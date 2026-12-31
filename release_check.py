@@ -1,6 +1,7 @@
 """Run only requested checks. Save a machine-readable report even if some fail."""
 import argparse,datetime,json,subprocess,sys,time
 from pathlib import Path
+from assistant import VERSION
 base=Path(__file__).resolve().parent
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
@@ -9,7 +10,7 @@ def main():
     cli.add_argument('--ios',action='store_true',help='Build a simulator app with XcodeGen and Xcode')
     args=cli.parse_args()
     jobs={'core':['verify.py'],'browser':['browser_check.py'],'android':['build_mobile.py','android'],'ios':['build_mobile.py','ios']}
-    report={'version':'3.35','utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'checks':{}}
+    report={'version':VERSION,'utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'checks':{}}
     failed=False
     for name,cmd in jobs.items():
         if name!='core' and not getattr(args,name):

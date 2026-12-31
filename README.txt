@@ -1,4 +1,16 @@
-FINCH 3.35   |   Portable agent and native source projects
+FINCH 0.1   |   An assistant for your Windows PC
+
+THE ASSISTANT
+Type or say a task, approve the plan, and Finch does it: in Windows apps,
+on web pages, and with your files, including PDF, Word and Excel. It can
+also build a one-page website. Run Setup.cmd once, then Assistant.cmd.
+It needs a brain: Claude (your own plan or key), another AI with your own
+key, or a model in Ollama on this PC. Risky steps always ask first.
+README.md explains how it works, its rules, test results and limits.
+
+ABOUT THE VERSION NUMBER
+Numbering started again at 0.1 on 2026-12-31. The headings below with
+higher numbers, up to 3.35, describe the parts Finch had before that.
 
 PREDICT SIDE EFFECTS BEFORE ACTING   /   3.35
 Windows desktop preview. Say or type "Desktop settings world on" and

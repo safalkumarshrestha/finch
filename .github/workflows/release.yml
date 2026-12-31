@@ -1,0 +1,76 @@
+name: Build Shareable Packages
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  desktop:
+    name: Build ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: Finch-windows-x64.exe
+            output: dist/Finch.exe
+            extra: ''
+          - os: macos-latest
+            artifact: Finch-macos.zip
+            output: dist/Finch-macos.zip
+            extra: ''
+          - os: ubuntu-latest
+            artifact: Finch-linux-x64.tar.gz
+            output: dist/Finch-linux.tar.gz
+            extra: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Linux Tk support
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y python3-tk xclip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pillow anthropic openpyxl pypdf pyinstaller
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            pip install pywinauto psutil pywin32 comtypes
+          fi
+        shell: bash
+      - name: Verify unit tests
+        run: python -m unittest test_assistant test_assistant_window test_builder test_release
+      - name: Build Finch executable
+        run: python build_app.py --portable
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.output }}
+      - name: Upload Portable web bundle
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Finch-portable-web
+          path: dist/Finch-portable-web.zip
+
+  android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Build debug APK
+        run: python build_mobile.py android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FinchReader-android-debug
+          path: Native/Android/app/build/outputs/apk/debug/app-debug.apk

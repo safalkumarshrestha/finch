@@ -6,46 +6,77 @@ What the AI still gets wrong at the end, Finch writes itself in a plain way, so 
     python builder.py new portfolio             make the details file and open it in Notepad
     python builder.py new cafe "a small cafe in Pokhara"    the same, planned by the AI with example details to replace
     python builder.py make portfolio            build the page with the AI on this PC and open it in a private Edge window
-    python builder.py make portfolio chatgpt    the same with an AI website (chatgpt, claude or gemini): Finch opens it in a
-                                                private window and copies the request, you paste, send and copy the answer
+    python builder.py make portfolio chatgpt    the same with an AI's website (chatgpt, gemini or claude). Finch opens the question in
+                                                your Chrome, you press the copy button when the answer is there
+    python builder.py make portfolio huggingface            the same with a free AI on Hugging Face. Finch does everything there, see browser_ai.py
+    python builder.py make portfolio chatgpt gemini         two of them, taking turns
     python builder.py make portfolio gemini-key the same with Google's API and the key in GEMINI_API_KEY, without any pasting
     python builder.py practise 60               60 minutes of building pages for made-up people, to learn what to ask for
     python builder.py exam                      kinds of pages it never practised, against fixed rules
 
-With an AI website or a key, the details in the file are sent to that company. Finch does not press the buttons on the
-websites of ChatGPT and Claude itself, because their terms forbid that, in a private window too.
+With any AI but the one on this PC, the details in the file are sent to that company. The AIs are only used in the browser. Finch does not press
+buttons or read answers on these three, in a private window too: the terms of ChatGPT and Claude forbid it, and Google's forbid it on Gemini's chat pages.
 
 The AI's answer is never trusted: only known tags, classes and the person's own links are kept, and the page may run no
 scripts and load nothing from outside.
 
-ponytail: one page and no pictures. Add photos as data: addresses when somebody wants them.
+Pages by Gemini, ChatGPT or Claude get a modern look and may have photos, see looks.py. The AI on this PC makes plain ones without photos.
 """
 import json
 import os
 import random
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
+import webbrowser
 from collections import Counter
 from html import escape, unescape
 from html.parser import HTMLParser
 from pathlib import Path
-from time import time
+from time import sleep, time
 from types import SimpleNamespace
 
 import brain
 from assistant import Stop
 from chooser import Chooser
 
-HERE = Path(__file__).parent
+def _find_app(*candidates):
+    for item in candidates:
+        p = Path(item) if os.path.isabs(str(item)) else shutil.which(str(item))
+        if p and Path(p).exists():
+            return Path(p)
+    return None
+
+
+HERE = Path(getattr(sys, '_MEIPASS', Path(__file__).parent))
 SITES = Path.home() / 'Finch sites'
-LEARNED, LOG = HERE / 'builder.json', Path.home() / '.finch' / 'builds.jsonl'
-EDGE = next((p for p in (Path(r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'),
-                         Path(r'C:\Program Files\Microsoft\Edge\Application\msedge.exe')) if p.exists()), None)
-WEBSITES = {'chatgpt': 'https://chatgpt.com/', 'claude': 'https://claude.ai/', 'gemini': 'https://gemini.google.com/'}
+LEARNED = (Path.home() / '.finch' / 'builder.json') if getattr(sys, 'frozen', False) else HERE / 'builder.json'
+LOG = Path.home() / '.finch' / 'builds.jsonl'
+EDGE = _find_app(
+    r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',
+    r'C:\Program Files\Microsoft\Edge\Application\msedge.exe',
+    '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    'microsoft-edge', 'microsoft-edge-stable', 'chromium', 'chromium-browser', 'google-chrome',
+)
+CHROME = _find_app(
+    r'C:\Program Files\Google\Chrome\Application\chrome.exe',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    'google-chrome', 'chromium', 'chromium-browser',
+)
+CODE = _find_app(
+    Path(os.environ.get('LOCALAPPDATA', '')) / 'Programs/Microsoft VS Code/Code.exe',
+    r'C:\Program Files\Microsoft VS Code\Code.exe',
+    '/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code',
+    'code',
+)
+WEBSITES = {'chatgpt': 'https://chatgpt.com/?q={}', 'claude': 'https://claude.ai/', 'gemini': 'https://gemini.google.com/'}
+ANSWER = re.compile(r'```|^=== |</\w+>|\bpaper\W+#|\bbody\s*\{', re.M | re.I)         # so that nothing else the person copies is taken
 STYLE, COLOURS, WHOLE, ENOUGH = 'THE CSS', '*colours*', '*whole page*', '*enough*'      # what can be asked for, besides the parts by name
 MOST_CALLS, MOST_TRIES = 12, 3
 WORDS_ADDED = 45            # the AI may add this many words of its own to a part
@@ -56,7 +87,7 @@ CLASSES = {'cards', 'card', 'tags', 'tag', 'lead', 'button'}
 
 TEMPLATE = """# Fill this in, save it, and close Notepad. Lines that start with # are ignored.
 # Every [Heading] becomes a part of the page. Add, rename or remove them as you like.
-# One thing per line. Use | between a name, a description and a link.
+# One thing per line. Use | between a name, a description and a link. Words before a link become its button: Order now https://...
 
 [Welcome]
 # your name, then one line about you
@@ -85,6 +116,7 @@ CSS_RULES = """- Style body, nav, nav a, header, section, h1, h2, h3, p, a, .car
 - Choose a font, two or three colours that go together, and enough empty space. Every text needs strong contrast with what is behind it.
 - It must fit a phone 390 pixels wide, and on a computer the .card boxes stand next to each other.
 - header and section are as wide as the page, with padding on all sides. Text lines stay under 900 pixels.
+- In each header and section the heading, the texts and the .cards all start at the same left edge, or all of them are centred.
 - No pictures, no @import, no url(), no fixed positions."""
 
 PART = """Write one part of a website as HTML.
@@ -275,6 +307,14 @@ addEventListener('load', () => {
     for (const e of parts) {
       const s = getComputedStyle(e);
       if (parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) < 32) add('room', `The ${e.localName} parts are too close together. Give them at least 32px of padding above and below.`);
+      let box = e;
+      while (box.children.length == 1 && box.children[0].localName == 'div' && !box.children[0].className) box = box.children[0];
+      const edges = [...box.children].map(c => {          // where the words of a heading or text are, and where other boxes are
+        if (!/^(h[1-3]|p|a)$/.test(c.localName)) return c.getBoundingClientRect();
+        const words = d.createRange(); words.selectNodeContents(c); return words.getBoundingClientRect();
+      }).filter(r => r.width);
+      const spread = where => Math.max(...edges.map(where)) - Math.min(...edges.map(where));
+      if (spread(r => r.left) > 24 && spread(r => r.left + r.width / 2) > 24) add('line', `On a computer the heading, texts and cards in ${e.localName} do not line up. Give h1, h2, p and .cards the same max-width and the same left and right margins, so that they all start at the same left edge.`);
     }
     for (let i = 1; i < parts.length; i++)
       if (parts[i].getBoundingClientRect().top < parts[i - 1].getBoundingClientRect().bottom - 4) add('overlap', 'Parts of the page lie on top of each other or stand side by side. Header and sections go below each other, as wide as the page.');
@@ -340,11 +380,43 @@ def plan(wish, write):
     raise Stop('The AI could not plan this page. Please say it another way.')
 
 
+CONTACT = re.compile(r"""(?P<mail>[\w.+-]+@[\w-]+(?:\.[\w-]+)+)
+    |(?P<web>(?:https?://|www\.)[^\s"<>]+|(?<![\w@.-])(?:[A-Za-z0-9-]+\.)+(?:com|org|net|info|edu|gov|np|in|io|app|shop|store|de|uk|eu)\b(?:/[^\s"<>]*)?)
+    |(?P<phone>(?<![\w.:/-])(?:\(?\+\d{1,3}\)?[ -]?)?\(?\d[\d ()-]{6,18}\d(?![:./]?\d))""", re.X)
+
+
+def contacts(text):
+    """Every web address, mail address and phone number in a text, as [(start, end, link)]."""
+    found = []
+    for m in CONTACT.finditer(text):
+        piece = m[0].rstrip('.,;:!?') if '(' in m[0] else m[0].rstrip('.,;:!?)')
+        if m['mail']:
+            link = 'mailto:' + piece
+        elif m['web']:
+            link = piece if '://' in piece else 'https://' + piece
+        else:
+            digits, abroad = ''.join(str(int(d)) for d in re.findall(r'\d', piece)), '+' in piece        # Nepali digits too
+            abroad = abroad or bool(re.fullmatch(r'977\d{8,10}', digits) and re.match(r'\(?\S{3}\)?[ -]', piece))         # the + is often left out
+            # A date, a year or an amount is no phone number. 98... and 97... are mobile numbers in Nepal.
+            if re.search(r'\b\d\d?[- ]\d\d?[- ](?:19|20)\d\d\b', piece) or not 8 <= len(digits) <= 15 or not (
+                    abroad or digits[0] == '0' and len(digits) > 8 or re.fullmatch(r'9[678]\d{8}', digits)):
+                continue
+            if abroad:
+                digits = re.sub('^9770', '977', digits)         # the 0 is only for calls inside Nepal
+            link = f'https://wa.me/{digits}' if abroad and 'whatsapp' in text.lower() else f'tel:{"+" * abroad}{digits}'
+        found.append((m.start(), m.start() + len(piece), link))
+    return found
+
+
 def target(fact):
-    """Where a piece of text links to, or None if it is just text."""
-    if re.fullmatch(r'https?://[^\s"<>]+', fact):
-        return fact
-    return f'mailto:{fact}' if re.fullmatch(r'[\w.+-]+@[\w-]+(\.[\w-]+)+', fact) else None
+    """Where a short piece of text links to as a whole, or None. A few words may stand around the address: Order now https://..., Call us: 98..."""
+    found = contacts(fact)
+    if len(found) == 1:
+        start, end, link = found[0]
+        rest = fact[:start] + fact[end:]
+        if len(rest.strip()) <= 40 and not re.search(r'\d(?:[ -]?\d){5}', rest):          # the rest is not a second number
+            return link
+    return None
 
 
 # The page
@@ -524,19 +596,31 @@ def text_problems(name, lines, html, first=False):
 def _edge(*options, wait=60):
     """Run Edge unseen and private, with an empty profile of its own and no way to reach the internet."""
     if not EDGE:
-        raise Stop('Microsoft Edge was not found.')
+        raise Stop('Microsoft Edge or Chromium was not found.')
+    private = '--inprivate' if 'edge' in EDGE.name.lower() else '--incognito'
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         try:
-            return subprocess.run([str(EDGE), '--headless=new', '--inprivate', f'--user-data-dir={folder}', '--no-first-run', '--disable-gpu',
+            return subprocess.run([str(EDGE), '--headless=new', private, f'--user-data-dir={folder}', '--no-first-run', '--disable-gpu',
                                    '--hide-scrollbars', '--disable-extensions', '--host-resolver-rules=MAP * ~NOTFOUND', *options],
                                   capture_output=True, timeout=wait).stdout
         except subprocess.TimeoutExpired:
             raise Stop('Edge did not answer.') from None
 
 
-def show(address):
-    """Open something for the person, in a private Edge window."""
-    subprocess.Popen([str(EDGE), '--inprivate', address])
+def show(*addresses):
+    """Open something for the person, in a private Edge window (or default browser if unavailable)."""
+    if EDGE:
+        private = '--inprivate' if 'edge' in EDGE.name.lower() else '--incognito'
+        subprocess.Popen([str(EDGE), private, *addresses])
+    else:
+        for address in addresses:
+            webbrowser.open(address)
+
+
+def show_code(file):
+    """Open a page's folder in VS Code with this file in front, if VS Code is on this PC."""
+    if CODE:
+        subprocess.Popen([str(CODE), str(file.parent), str(file)])
 
 
 def _frames(text, height):
@@ -616,33 +700,77 @@ def _clipboard(command, text=''):
 
 
 def copy(text):
-    _clipboard('Set-Clipboard -Value ([Console]::In.ReadToEnd())', text)
+    if sys.platform == 'win32':
+        _clipboard('Set-Clipboard -Value ([Console]::In.ReadToEnd())', text)
+    elif sys.platform == 'darwin':
+        subprocess.run(['pbcopy'], input=text.encode('utf-8'), check=True)
+    else:
+        cmd = (['wl-copy'] if shutil.which('wl-copy') else
+               ['xclip', '-selection', 'clipboard'] if shutil.which('xclip') else
+               ['xsel', '--clipboard', '--input'])
+        subprocess.run(cmd, input=text.encode('utf-8'), check=True)
 
 
 def copied():
     """The text on the clipboard, empty if there is none."""
-    return _clipboard('Get-Clipboard -Raw').replace('\r\n', '\n').strip()
+    if sys.platform == 'win32':
+        return _clipboard('Get-Clipboard -Raw').replace('\r\n', '\n').strip()
+    if sys.platform == 'darwin':
+        return subprocess.run(['pbpaste'], capture_output=True, check=True).stdout.decode('utf-8', 'replace').replace('\r\n', '\n').strip()
+    cmd = (['wl-paste', '-n'] if shutil.which('wl-paste') else
+           ['xclip', '-selection', 'clipboard', '-o'] if shutil.which('xclip') else
+           ['xsel', '--clipboard', '--output'])
+    return subprocess.run(cmd, capture_output=True).stdout.decode('utf-8', 'replace').replace('\r\n', '\n').strip()
+
+
+def copies():
+    """A value that changes whenever something is copied."""
+    if sys.platform == 'win32':
+        import ctypes
+        return ctypes.windll.user32.GetClipboardSequenceNumber()
+    return copied()
 
 
 class Website:
-    """An AI's website in a private window, with the person at the wheel: they paste, send and copy. Finch reads only the clipboard.
-    ready(text) shows them what to do and waits. It returns False if they want to stop."""
+    """One or more AIs in the browser, such as "chatgpt and gemini", taking turns. Each question opens in the person's Chrome, or in a private
+    Edge window without Chrome, and the person copies the answer there. Finch reads only the clipboard."""
+    short = False           # whether it needs small questions
 
-    def __init__(self, name, ready=lambda text: input(f'\n{text}\nThen press Enter here. ') is not None):
-        self.name, self.ready, self.opened = name, ready, False
+    def __init__(self, name, report=print, stopped=lambda: False):
+        self.name, self.report, self.stopped, self.turn = name, report, stopped, 0
 
     def __call__(self, prompt):
+        names = self.name.split(' and ')
+        name = names[self.turn % len(names)]
+        self.turn += 1
         copy(prompt)
-        if not self.opened:
-            show(WEBSITES[self.name])
-            self.opened = True
-        says = f'The request is copied. In {self.name}, press Ctrl+V and send it.\nWhen the answer is complete, copy all of it with the copy button below it.'
-        while self.ready(says):
-            answer = copied()
-            if answer and answer.split() != prompt.split():
+        seen = copies()
+        address = WEBSITES[name].format(urllib.parse.quote(prompt, safe=''))
+        if CHROME:                  # a new tab in the person's own open browser, with their sign-in
+            subprocess.Popen([str(CHROME), address])
+        else:
+            show(address)
+        self.report(f'{name} is open. If the question is not in the box, click the box and press Ctrl+V. If it is not sent yet, press Enter.\n'
+                    'When the answer is complete, press the copy button below it. I will do the rest.')
+        while not self.stopped():
+            sleep(.5)
+            if copies() == seen:
+                continue
+            seen, answer = copies(), copied()
+            if ANSWER.search(answer) and ' '.join(answer.split()) not in ' '.join(prompt.split()):
                 return answer, len(answer) // 4
-            says = f'That is still my request, not the answer. Copy the whole answer in {self.name} first.'
-        raise Stop('You stopped before the page was finished.')
+        raise Stop('You pressed Stop.')
+
+    def close(self):
+        """The windows are the person's."""
+
+
+def website(names, report=print, stopped=lambda: False):
+    """The writer for these AIs in the browser."""
+    if names == 'huggingface':
+        import browser_ai               # it needs this module too
+        return browser_ai.HuggingFace(report, stopped)
+    return Website(names, report, stopped)
 
 
 # The agent
@@ -783,7 +911,8 @@ class Builder:
 
 def learned(writer):
     """What was learned from practice with this AI. With one it never practised with: the whole page at once, then repairs."""
-    worth = json.loads(LEARNED.read_text(encoding='utf-8')) if LEARNED.exists() else {}
+    source = LEARNED if LEARNED.exists() else HERE / 'builder.json'
+    worth = json.loads(source.read_text(encoding='utf-8')) if source.exists() else {}
     return Chooser(worth[writer]) if writer in worth else Rule(True)
 
 
@@ -887,8 +1016,10 @@ def imagine(rows, write, attempts=20000, seed=0):
 
 def learn(write):
     chooser = imagine(list(map(json.loads, LOG.read_text(encoding='utf-8').splitlines())), write)
-    before = json.loads(LEARNED.read_text(encoding='utf-8')) if LEARNED.exists() else {}
+    source = LEARNED if LEARNED.exists() else HERE / 'builder.json'
+    before = json.loads(source.read_text(encoding='utf-8')) if source.exists() else {}
     now = {write.name: {k: round(v, 3) for k, v in sorted(chooser.worth.items()) if abs(v) >= .01}}
+    LEARNED.parent.mkdir(parents=True, exist_ok=True)
     LEARNED.write_text(json.dumps(before | now, indent=0), encoding='utf-8')
 
 
@@ -952,7 +1083,11 @@ def new(name):
 
 def make(name, write, report=print, stopped=lambda: False):
     """Build the page from its details file. Returns (the page's file, a message for the person)."""
-    b = Builder(*read_details(new(name).read_text(encoding='utf-8-sig')), write, report=report, stopped=stopped)
+    import looks                        # it needs this module too
+    if isinstance(write, Website) or getattr(write, 'designer', False):      # these AIs can design, so Finch writes the page and they give it a modern look
+        return looks.make(name, write, report)
+    parts, look = read_details(new(name).read_text(encoding='utf-8-sig'))
+    b = Builder(looks.without_photos(parts), look, write, report=report, stopped=stopped)
     b.work()
     text, rest, own = b.finished()
     file = folder(name) / 'index.html'
@@ -972,20 +1107,20 @@ def wanted(task):
     """For "make my portfolio" or "build a website for a cafe in Pokhara with chatgpt": what the assistant's window needs to do it.
     Otherwise None."""
     asked = re.fullmatch(r'(?:please )?(?:make|build|create)\b[\w -]*?\b(portfolio|website|web ?page)(?: (?:for|about) (?:my |our |the |an? )?([\w ,.\'&-]{1,150}?))?'
-                         r'(?: (?:with|using|by) (chatgpt|claude|gemini))?[\s.!]*', ' '.join(task.split()), re.I)
+                         r'(?: (?:with|using|by) ((?:(?:, | and |, and )?(?:chatgpt|claude|gemini))+|hugging ?face))?[\s.!]*', ' '.join(task.split()), re.I)
     if not asked or re.search(r'\b(send|e?mail|post|publish|upload|put) (it|this|them)\b', task, re.I):
         return None
     name = re.sub(r'[^\w-]+', ' ', asked[2] or asked[1]).strip().lower()[:40].strip()
-    return SimpleNamespace(session=Maker, name=name, site=(asked[3] or '').lower())
+    return SimpleNamespace(session=Maker, name=name, site=' and '.join(re.findall('chatgpt|claude|gemini|huggingface', (asked[3] or '').lower().replace(' face', 'face'))))
 
 
 class Maker:
-    """Stands in for assistant.Session in the assistant's window. It uses no apps, only Edge and an AI: the one on this PC, or a website the person
-    asked for, where they paste and copy themselves."""
+    """Stands in for assistant.Session in the assistant's window. It uses no apps, only Edge and an AI: the one on this PC, or the ones the person
+    asked for."""
     spent = 0.0
 
     def __init__(self, desktop, think, ask, report=print, careful=True, stopped=lambda: False, **more):
-        self.name, self.site, self.ask, self.report, self.stopped = think.name, think.site, ask, report, stopped
+        self.name, self.site, self.writer, self.ask, self.report, self.stopped = think.name, think.site, getattr(think, 'writer', None), ask, report, stopped
 
     def run(self, task):
         try:
@@ -1003,13 +1138,16 @@ class Maker:
             file.write_text(text, encoding='utf-8')
         text = file.read_text(encoding='utf-8-sig')
         examples = text.startswith(EXAMPLES)
-        how = (f'with {self.site} in a private Edge window. You paste my requests there, so {self.site} will see these details.' if self.site
-               else 'with the AI on this PC. The details stay here.')
+        how = f'with {self.site}, so {self.site} will see these details.' if self.site else (
+            f'with {self.writer.name}.' if self.writer else 'with the AI on this PC. The details stay here.')
         shown = '\n'.join(f'{name}: ' + '; '.join(' - '.join(line) for line in lines) for name, lines in read_details(text)[0].items())
         if self.ask('plan', ('These details are made-up examples. You can replace them later.\n\n' if examples else '') +
                     f'{shown}\n\nBuild this page {how}\nThen open it in a private Edge window. It is not put online.') is not True:
             return False, f'You said no, so no page was made. The plan is in {file}'
-        page_file, says = make(self.name, Website(self.site, lambda text: self.ask('paste', text) is True) if self.site else Local(), self.report, self.stopped)
+        show_code(file)
+        writer = website(self.site, self.report, self.stopped) if self.site else (self.writer or Local())
+        page_file, says = make(self.name, writer, self.report, self.stopped)
+        show_code(page_file)
         show(page_file.as_uri())
         if examples:
             says += f'\n\nThe details are made-up examples. Do not publish them. Put your own in {file}, delete its first line, and ask me again.'
@@ -1021,7 +1159,8 @@ def main():
     command, *rest = sys.argv[1:] or ['help']
 
     def writer():
-        return GeminiKey() if 'gemini-key' in rest else next((Website(w) for w in rest[1:] if w in WEBSITES), None) or Local()
+        sites = 'huggingface' if 'huggingface' in rest[1:] else ' and '.join(w for w in rest[1:] if w in WEBSITES)
+        return GeminiKey() if 'gemini-key' in rest else website(sites) if sites else Local()
     try:
         if command == 'new' and rest:
             file = new(rest[0])
@@ -1029,10 +1168,16 @@ def main():
                 text, questions = plan(rest[1], Local())
                 file.write_text(text, encoding='utf-8')
                 print('The AI asks you:', *questions, sep='\n- ')
-            subprocess.Popen(['notepad.exe', str(file)])
+            if sys.platform == 'win32':
+                subprocess.Popen(['notepad.exe', str(file)])
+            elif sys.platform == 'darwin':
+                subprocess.Popen(['open', '-t', str(file)])
+            elif shutil.which('xdg-open'):
+                subprocess.Popen(['xdg-open', str(file)])
         elif command == 'make' and rest:
             file, says = make(rest[0], writer())
             print(says)
+            show_code(file)
             show(file.as_uri())
         elif command == 'practise' and rest:
             practise(float(rest[0]), writer())
@@ -1047,4 +1192,5 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    import builder              # not this copy of it, which looks.py and browser_ai.py do not know
+    builder.main()

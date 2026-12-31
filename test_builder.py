@@ -1,14 +1,20 @@
 """The website builder keeps the person's words, trusts nothing the AI writes, and always finishes. The AIs are pretended here."""
 import json
 import random
+import runpy
+import secrets
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace as NS
 from unittest.mock import patch
 
 import builder as b
 from assistant import Stop
 from chooser import Chooser
+
+SECRET = secrets.token_hex(8)       # a new one each time, so no fixed one is in the code
 
 DETAILS = """# a note
 [Welcome]
@@ -71,6 +77,18 @@ class Words(unittest.TestCase):
                        {'https://example.com/rice'})
         self.assertEqual(html, '<div class="card"><a>one</a><a href="https://example.com/rice">two</a><a>three</a>&lt;script&gt;</div>')
 
+    def test_what_becomes_a_link(self):
+        for fact, link in {'9800000011': 'tel:9800000011', '+977-9800000012': 'tel:+9779800000012', '01-4412345': 'tel:014412345', '(061) 465432': 'tel:061465432',
+                           'Phone: 9800000011': 'tel:9800000011', '९८००००००११': 'tel:9800000011', 'a@example.com': 'mailto:a@example.com', 'https://example.com/x': 'https://example.com/x',
+                           'Order now https://example.com/x': 'https://example.com/x', 'Kathmandu: +977-1-4000001 (24/7)': 'tel:+97714000001', 'Book a table: 01-5000002': 'tel:015000002',
+                           '(+977) 01-5000003': 'tel:+97715000003', '977-11-400001': 'tel:+97711400001', '+977 (0)1 400 0004': 'tel:+97714000004', 'WhatsApp +977 9800 000 013': 'https://wa.me/9779800000013', 'www.example.org': 'https://www.example.org',
+                           'Coffee to your door: example.com': 'https://example.com', 'वेबसाइट klib.gov.np': 'https://klib.gov.np', 'Write to a@example.com': 'mailto:a@example.com'}.items():
+            self.assertEqual(b.target(fact), link, fact)
+        for fact in ('2019', '2019 - 2024', '01-02-2026', '2026-12-30', '08 30 - 17 30', '1,250', '75000', '10 000 000', 'Rs. 5,249', '1234567890', 'Room 4', 'javascript:alert(1)',
+                     '9800000015, 9800000014', 'Hotel: (+977) 1 400 0005, 400 0006', 'Monday 08:30 - 17:30, Sunday 09:00 - 12:00', 'Mr.Rai', 'e.g. pizza', 'lake.jpg',
+                     'We tell the whole long story of our house and garden on https://example.com/x'):
+            self.assertIsNone(b.target(fact), fact)
+
     def test_a_style_cannot_end_early_or_load_anything(self):
         css = b.clean_style('@import "x.css"; body{background:url(https://evil.example/a.png)}</style><script>bad()</script> .card > p {margin:0}')
         for bad in ('</', '<script', 'import', 'evil'):
@@ -122,6 +140,9 @@ class Pages(unittest.TestCase):
         self.assertIn('grey', ' '.join(b.look_problems(b.page(names, html, b.design('#eeeeee', '#222222', '#dddddd', '#444444'), 'x'))))
         for problem in ('sticks out', '11 pixels', 'hard to read', 'edge of the screen', 'No font', 'plain white', 'close together'):
             self.assertIn(problem, says)
+        for css, crooked in (('.cards {width: 500px; margin: 0 auto} h2 {margin-left: 0}', True), ('header h1 {margin-left: 150px}', True),
+                             ('header, section {text-align: center} header > *, section > * {margin-left: auto; margin-right: auto}', False)):
+            self.assertEqual('do not line up' in ' '.join(b.look_problems(b.page(names, html, b.PLAIN + css, 'x'))), crooked, css)
         self.assertIn('hard to read', ' '.join(b.look_problems(b.page(names, html, b.PLAIN + 'header {background: linear-gradient(#0f5c5c, #ffffff)}', 'x'))))
 
     def test_a_good_ai_makes_the_whole_page(self):
@@ -183,9 +204,22 @@ class Window(unittest.TestCase):
             self.assertEqual((b.wanted(task).name, b.wanted(task).site), (name, ''))
         for task, name in (('make my portfolio with ChatGPT', 'portfolio'), ('build a website for my cafe using chatgpt.', 'cafe')):
             self.assertEqual((b.wanted(task).name, b.wanted(task).site), (name, 'chatgpt'))
+        for task, sites in (('build a website about Nepal landmarks with ChatGPT and Gemini', 'chatgpt and gemini'),
+                            ('build a website about Nepal landmarks using gemini, claude and chatgpt', 'gemini and claude and chatgpt')):
+            self.assertEqual((b.wanted(task).name, b.wanted(task).site), ('nepal landmarks', sites))
+        for task in ('build a website about Nepal landmarks with Hugging Face', 'build a website about Nepal landmarks using huggingface.'):
+            self.assertEqual((b.wanted(task).name, b.wanted(task).site), ('nepal landmarks', 'huggingface'))
+        self.assertTrue(b.website('huggingface').short)
+        self.assertFalse(b.website('chatgpt and gemini').short)
         self.assertEqual(b.wanted("make a portfolio for a photographer in Pokhara, dark & modern").name, 'photographer in pokhara dark modern')
         for task in ('build a website for my cafe and email it to sam', 'open the website', 'make the website bigger', 'make a note called "portfolio"', 'send my portfolio to sam@example.com'):
             self.assertIsNone(b.wanted(task))
+
+    def test_the_command_line_uses_the_same_module_as_the_rest(self):
+        """Otherwise there are two of every class, and AIs from other files are not recognised."""
+        with patch.object(b, 'main') as main:
+            runpy.run_path(b.__file__, run_name='__main__')
+        main.assert_called_once_with()
 
     def test_it_plans_asks_for_a_yes_and_then_builds(self):
         planned = """Sure! Here it is:
@@ -217,6 +251,16 @@ warm
             finished, says = run(True)
             self.assertTrue(finished, says)
             self.assertIn('--inprivate', start.call_args[0][0])
+            site = Path(folder) / 'cafe'
+            with patch.object(b, 'CODE', Path('Code.exe')):
+                start.reset_mock()
+                run(False)
+                start.assert_not_called()
+                run(True)
+            self.assertEqual([c[0][0] for c in start.call_args_list if 'Code.exe' in c[0][0]],
+                             [['Code.exe', str(site), str(site / 'details.txt')], ['Code.exe', str(site), str(site / 'index.html')]])
+            with patch.object(b, 'CODE', None):                 # no VS Code on this PC
+                self.assertTrue(run(True)[0])
             details = b.new('cafe').read_text(encoding='utf-8')
             for private in ('real.person', '9841234567', 'lakecafe.com'):       # it could belong to somebody
                 self.assertNotIn(private, details)
@@ -255,26 +299,48 @@ class Learning(unittest.TestCase):
 
 
 class Websites(unittest.TestCase):
-    def test_finch_only_opens_a_private_window_and_the_person_does_the_rest(self):
-        said = []
-        with patch.object(b.subprocess, 'Popen') as start, patch.object(b, 'copy') as copy, patch.object(b, 'copied', side_effect=['the request', 'the answer', 'more']):
-            write = b.Website('chatgpt', lambda text: said.append(text) or True)
-            self.assertEqual([write('the request')[0], write('another request')[0]], ['the answer', 'more'])     # at first nothing was copied yet
-            self.assertEqual([c[0][0] for c in copy.call_args_list], ['the request', 'another request'])
-            start.assert_called_once_with([str(b.EDGE), '--inprivate', 'https://chatgpt.com/'])
-            self.assertIn('still my request', said[1])
-            with self.assertRaises(Stop):
-                b.Website('claude', lambda text: False)('x')
+    def ask(self, name, prompts, clipboard, stopped=lambda: False):
+        """Ask one or more AIs. Every look at the clipboard finds the next of these texts. Returns the answers and what was opened."""
+        self.said, texts = [], iter(clipboard)
+        with patch.object(b.subprocess, 'Popen') as start, patch.object(b.subprocess, 'run', side_effect=AssertionError('only the browser may be used')), patch.object(b, 'copy'), patch.object(b, 'sleep'), \
+                patch.object(b, 'copies', side_effect=range(1000)), patch.object(b, 'copied', side_effect=lambda: next(texts)):
+            write = b.Website(name, self.said.append, stopped)
+            answers = [write(p)[0] for p in prompts]
+        return answers, [c[0][0] for c in start.call_args_list]
+
+    def test_chatgpt_gets_the_question_in_its_link_and_only_an_answer_is_taken(self):
+        prompt = 'Write a page & more\n=== Welcome ===\n<h1>x</h1>'
+        answer = '=== Welcome ===\n```html\n<h1>Hi</h1>\n```'
+        answers, opened = self.ask('chatgpt', [prompt], [prompt, SECRET, '=== Welcome ===', '', answer])
+        self.assertEqual(answers, [answer])
+        self.assertEqual(opened, [[str(b.CHROME), 'https://chatgpt.com/?q=Write%20a%20page%20%26%20more%0A%3D%3D%3D%20Welcome%20%3D%3D%3D%0A%3Ch1%3Ex%3C%2Fh1%3E']])
+        self.assertIn('copy button', self.said[0])
+
+    def test_colours_and_single_parts_count_as_answers(self):
+        for answer in ('paper: #101820\nink: #eeeeee', '<h2>Skills</h2>', '```css\nbody {}\n```'):
+            self.assertEqual(self.ask('claude', ['the request'], [answer])[0], [answer])
+
+    def test_stop_ends_the_waiting(self):
+        with self.assertRaisesRegex(Stop, 'Stop'):
+            self.ask('chatgpt', ['x'], [], stopped=lambda: True)
+
+    def test_every_ai_is_asked_in_the_browser(self):
+        answers, opened = self.ask('chatgpt and gemini', ['one', 'two', 'three'], ['<p>1</p>', '<p>2</p>', '<p>3</p>'])
+        self.assertEqual(answers, ['<p>1</p>', '<p>2</p>', '<p>3</p>'])
+        self.assertEqual([o[0] for o in opened], [str(b.CHROME)] * 3)                   # the person's own open browser, with their sign-ins
+        with patch.object(b, 'CHROME', None):
+            self.assertEqual(self.ask('chatgpt', ['one'], ['<p>1</p>'])[1], [[str(b.EDGE), '--inprivate', 'https://chatgpt.com/?q=one']])
+        self.assertEqual([o[1] for o in opened], ['https://chatgpt.com/?q=one', 'https://gemini.google.com/', 'https://chatgpt.com/?q=three'])
 
     def test_the_key_is_needed_and_never_shown(self):
         with patch.dict(b.os.environ, {'GEMINI_API_KEY': ''}), self.assertRaises(Stop):
             b.GeminiKey()
-        with patch.dict(b.os.environ, {'GEMINI_API_KEY': 'secret-key'}):
+        with patch.dict(b.os.environ, {'GEMINI_API_KEY': SECRET}):
             write = b.GeminiKey()
-        error = b.urllib.error.HTTPError('https://x/?key=secret-key', 429, 'secret-key', {}, None)
+        error = b.urllib.error.HTTPError(f'https://x/?key={SECRET}', 429, SECRET, {}, None)
         with patch.object(b.urllib.request, 'urlopen', side_effect=error), self.assertRaises(Stop) as stop:
             write('x')
-        self.assertNotIn('secret', str(stop.exception))
+        self.assertNotIn(SECRET, str(stop.exception))
 
 
 if __name__ == '__main__':

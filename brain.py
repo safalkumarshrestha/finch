@@ -9,6 +9,7 @@ The chooser never acts without the model. Everything stays on this PC: Ollama an
 ponytail: each job works in one app with values known from the start, so nothing can be copied from one app into the next yet.
 """
 import json
+import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -87,7 +88,7 @@ class Brain:
         self.model = model or installed()
         if not self.model:
             raise Stop('This needs a language model that is good enough, and none was found on this PC. In Ollama, install one of: ' + ', '.join(MODELS))
-        saved = Path(__file__).with_name('chooser.json')
+        saved = Path(getattr(sys, '_MEIPASS', Path(__file__).parent)) / 'chooser.json'
         self.chooser = chooser or rl.Chooser(json.loads(saved.read_text(encoding='utf-8')))
 
     def _ask(self, prompt, schema, length):

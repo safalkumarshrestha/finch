@@ -1,6 +1,8 @@
 """Real Windows apps for assistant.py, through UI Automation (what screen readers use).
 
-It works on named controls. It never moves the mouse, presses keys or clicks a position.
+It works on named controls. It never moves the mouse or clicks a position. The only keys it presses are Enter, the digits of a date and
+the last letter of a field on a web page, and only in a field that it has just checked. In a Google sheet that Finch opened itself (table) it
+also pastes, copies and deletes.
 
 ponytail: only what is visible now is listed, so long pages need scrolling, and apps that do not offer
 their text box to UI Automation (Word, some games) can be read but not typed in. Add a scroll tool and
@@ -22,6 +24,7 @@ import comtypes
 import comtypes.client
 import psutil
 import win32api
+import win32clipboard
 import win32con
 import win32gui
 import win32process
@@ -35,16 +38,20 @@ from comtypes.gen import UIAutomationClient as uia
 
 # UI Automation property numbers
 BOX, KIND, NAME, ENABLED, SECRET, OFFSCREEN = 30001, 30003, 30005, 30010, 30019, 30022
+HAS_TEXT, SELECTION = 30040, 30037
 HAS_PRESS, HAS_RANGE, HAS_SELECT, HAS_TOGGLE, HAS_VALUE, SCROLLS = 30031, 30033, 30036, 30041, 30043, 30058
-VALUE, READ_ONLY, RANGE, SELECTED, TOGGLE = 30045, 30046, 30047, 30079, 30086
-PROPERTIES = (BOX, KIND, NAME, ENABLED, SECRET, OFFSCREEN, HAS_PRESS, HAS_RANGE, HAS_SELECT, HAS_TOGGLE, HAS_VALUE,
-              VALUE, READ_ONLY, RANGE, SELECTED, TOGGLE)
+VALUE, READ_ONLY, RANGE, SELECTED, TOGGLE, ARIA = 30045, 30046, 30047, 30079, 30086, 30102
+PROPERTIES = (HAS_TEXT, SELECTION, BOX, KIND, NAME, ENABLED, SECRET, OFFSCREEN, HAS_PRESS, HAS_RANGE, HAS_SELECT, HAS_TOGGLE, HAS_VALUE,
+              VALUE, READ_ONLY, RANGE, SELECTED, TOGGLE, ARIA)
 ROLES = {50000: 'button', 50031: 'button', 50005: 'link', 50011: 'menu', 50019: 'tab', 50007: 'item', 50024: 'item',
          50029: 'item', 50004: 'text_field', 50030: 'document', 50003: 'dropdown', 50002: 'toggle', 50013: 'radio',
-         50015: 'slider', 50020: 'text'}
+         50015: 'slider', 50016: 'slider', 50020: 'text'}
+SPINNER = 50016         # a number field, or one part of a date or time
+CUSTOM = 50025          # anything else: used only if it takes a value, like the time wheels in Clock
 LIST_ITEM, DATA_ITEM, EDIT, DOCUMENT = 50007, 50029, 50004, 50030
 BROWSERS = ('msedge', 'chrome', 'firefox', 'brave', 'opera', 'vivaldi')
 MAX_VALUE = 20000
+LABELS = ('Xaml_WindowedPopupClass', 'tooltips_class32')        # they lie over an app and may have a title, but are not its window
 DESKTOP = ('Progman', 'WorkerW', 'Shell_TrayWnd', 'Shell_SecondaryTrayWnd')
 
 
@@ -62,6 +69,59 @@ def _owner(h):
         inner = win32gui.FindWindowEx(h, 0, 'Windows.UI.Core.CoreWindow', None)
         h = inner or h
     return win32process.GetWindowThreadProcessId(h)[1]
+
+
+class _Key(ctypes.Structure):
+    _fields_ = [('kind', ctypes.c_ulong), ('pad', ctypes.c_ulong), ('key', ctypes.c_ushort), ('scan', ctypes.c_ushort), ('flags', ctypes.c_ulong),
+                ('time', ctypes.c_ulong), ('extra', ctypes.c_void_p), ('rest', ctypes.c_ubyte * 8)]
+
+
+def _clipboard(new=None):
+    """What is on the clipboard, as [(kind, data)], or put this there."""
+    for _ in range(40):
+        try:
+            win32clipboard.OpenClipboard()
+            break
+        except win32clipboard.error:            # another app has it for a moment
+            time.sleep(.05)
+    else:
+        raise LookupError('another app holds the clipboard')
+    try:
+        if new is None:
+            found, kind = [], win32clipboard.EnumClipboardFormats(0)
+            while kind:
+                try:
+                    found.append((kind, win32clipboard.GetClipboardData(kind)))
+                except (win32clipboard.error, TypeError, MemoryError):
+                    pass                        # a kind that only its own app understands
+                kind = win32clipboard.EnumClipboardFormats(kind)
+            return found
+        win32clipboard.EmptyClipboard()
+        for kind, data in new:
+            try:
+                win32clipboard.SetClipboardData(kind, data)
+            except (win32clipboard.error, TypeError):
+                pass
+    finally:
+        win32clipboard.CloseClipboard()
+
+
+def _tap(key, down=True, up=True):
+    """Press and let go, or only one of both: a key by its number, or any character by itself."""
+    for code in [key] if isinstance(key, int) else [int.from_bytes(key.encode('utf-16-le')[i:i + 2], 'little') for i in range(0, len(key.encode('utf-16-le')), 2)]:
+        for way in [0] * down + [win32con.KEYEVENTF_KEYUP] * up:
+            press = _Key(1, 0, code, 0, way) if isinstance(key, int) else _Key(1, 0, 0, code, way | 4)       # 4: a character, not a key
+            if ctypes.windll.user32.SendInput(1, ctypes.byref(press), ctypes.sizeof(_Key)) != 1:
+                raise RuntimeError('Windows did not take the key')
+
+
+def _app_id(pid):
+    """The id a Store app has in the Start menu, or ''. Its program often has another name: Clock is Time.exe."""
+    kernel = ctypes.windll.kernel32
+    handle, size, text = kernel.OpenProcess(0x1000, False, pid), ctypes.c_uint(200), ctypes.create_unicode_buffer(200)     # 0x1000: ask about it, no more
+    found = handle and kernel.GetApplicationUserModelId(handle, ctypes.byref(size), text) == 0
+    kernel.CloseHandle(handle)
+    return text.value if found else ''
 
 
 class Windows:
@@ -137,7 +197,13 @@ class Windows:
         want, windows = _name(app), self._windows()
         hits = [w for w in windows if want in w[2]] or [
             w for w in windows if any(set(want.split()) <= set(n.split()) for n in w[2])]
-        titled = [w for w in hits if w[1]]
+        if not hits and want:
+            try:
+                wanted = self._installed(app)[1]
+                hits = [w for w in windows if _app_id(_owner(w[0])) == wanted]
+            except (LookupError, OSError, subprocess.SubprocessError):
+                pass
+        titled = [w for w in hits if w[1] and w[3] not in LABELS]
         if not titled or len({w[2][0] for w in titled}) > 1:
             raise LookupError(app)
         front = titled[0]
@@ -232,7 +298,7 @@ class Windows:
             win32gui.ShowWindow(front[0], win32con.SW_SHOWNOACTIVATE)
         if front[3].startswith('Chrome_WidgetWin') and front[0] not in self.awake:
             self._wake(front[0])
-        self.elements, controls = {}, []
+        self.elements, controls, self.front, self.browser = {}, [], front[0], front[2][0] in BROWSERS
         for h, *_ in menus + [front]:
             found = self.ui.ElementFromHandle(h).FindAllBuildCache(uia.TreeScope_Descendants, self.visible, self.cache)
             for i in range(found.Length):
@@ -241,6 +307,10 @@ class Windows:
                 if control and control['uid'] not in self.elements:
                     self.elements[control['uid']] = element
                     controls.append(control)
+        parts = {c['name'].split(' ', 1)[-1] for c in controls if c['role'] == 'slider' and self.elements[c['uid']].GetCachedPropertyValue(KIND) == SPINNER}
+        for c in controls:
+            if c['role'] == 'text_field' and c['name'] in parts and not c['value']:
+                c['role'] = 'text'          # a date field on a web page: only its parts, such as "Month Arrival", take anything
         return dict(app=' '.join(front[2] + [front[3]]), title=front[1], controls=controls)
 
     def _browse(self, front, address):
@@ -276,6 +346,12 @@ class Windows:
                 into_view.ScrollIntoView()
                 time.sleep(.3)
         return [(c['role'], c['name']) for c, _ in hits]
+
+    def read(self, app):
+        """The longest text in the window, which is the page or document. Password fields give no text."""
+        front, _ = self._find(app)
+        found = self.ui.ElementFromHandle(front[0]).FindAllBuildCache(uia.TreeScope_Descendants, self.ui.CreatePropertyCondition(KIND, DOCUMENT), self.cache)
+        return max((self._document(found.GetElement(i)) for i in range(found.Length)), key=len, default='')
 
     def scroll(self, app, direction):
         """Move the largest scrolling area by about a screen. False if it is already at that end."""
@@ -320,13 +396,15 @@ class Windows:
         get = element.GetCachedPropertyValue
         kind = get(KIND)
         role, uid = ROLES.get(kind), tuple(element.GetRuntimeId() or ())
+        if kind == CUSTOM and get(HAS_VALUE) and not get(READ_ONLY) and get(NAME):
+            role = 'text_field'
         if not role or not uid:
             return None         # the parts inside an older dropdown or slider have no id
         control = dict(uid=uid, role=role, name=(get(NAME) or '').strip(), value=None, enabled=bool(get(ENABLED)))
         if get(SECRET):
             return dict(control, secret=True)
         writable = get(HAS_VALUE) and not get(READ_ONLY)
-        if role in ('button', 'toggle') and get(HAS_TOGGLE):
+        if get(HAS_TOGGLE) and (role in ('button', 'toggle') or role == 'item' and not get(HAS_SELECT) and not get(HAS_PRESS)):
             control.update(role='toggle', value={0: 'off', 1: 'on'}.get(get(TOGGLE), 'mixed'))
         elif role == 'radio':
             control['value'] = 'on' if get(SELECTED) else 'off'
@@ -336,9 +414,18 @@ class Windows:
             control.update(role=('document' if role == 'document' else 'text_field') if writable else 'text',
                            value=(text or '')[:MAX_VALUE])
         elif role == 'slider':
+            if kind == SPINNER and control['name'].startswith('AM/PM'):
+                control['name'] += ' (1 is AM, 2 is PM)'
             control['value'] = f'{get(RANGE):g}' if get(HAS_RANGE) else get(VALUE)
+            aria = get(ARIA) or ''
+            if kind == SPINNER and aria and (not get(VALUE) if get(HAS_TEXT) else 'valuenow=0' in aria and 'valuetext' not in aria):
+                control['value'] = ''           # on a web page an empty box, or part of a date or time, counts as 0
         elif role == 'dropdown':
-            control['value'] = get(VALUE)
+            control.update(role='text_field' if writable and get(HAS_TEXT) else 'dropdown', value=get(VALUE))      # a search box with suggestions is no list
+            if not get(HAS_VALUE):
+                chosen = self._pattern(element, 'Selection')
+                chosen = chosen and chosen.GetCurrentSelection()
+                control['value'] = chosen.GetElement(0).CurrentName if chosen and chosen.Length else None
         elif kind in (LIST_ITEM, DATA_ITEM) and not get(HAS_SELECT) and not get(HAS_PRESS):
             control['role'] = 'text'        # a plain list or table on a web page
         elif role in ('item', 'tab') and get(HAS_SELECT) and get(SELECTED):
@@ -391,7 +478,92 @@ class Windows:
             raise LookupError('this control cannot be pressed')
 
     def _type(self, element, now, value):
-        self._pattern(element, 'Value').SetValue(value)
+        field = self._pattern(element, 'Value')
+        if value and '\n' not in value and self.browser and element.CurrentClassName != 'OmniboxViewViews':
+            field.SetValue(value[:-1])          # many pages ignore a field, or clear it later, if no key was pressed in it
+            try:
+                self._keys(element, [win32con.VK_END, value[-1]])
+                return
+            except LookupError:
+                pass
+        field.SetValue(value)
+        h = element.CurrentNativeWindowHandle
+        box = win32gui.GetParent(h) if h else 0
+        if box and win32gui.GetClassName(box) == 'ComboBox':       # a save window keeps its own name for the file until it hears of the change
+            win32gui.PostMessage(win32gui.GetParent(box), win32con.WM_COMMAND, win32api.MAKELONG(win32gui.GetDlgCtrlID(box), win32con.CBN_EDITCHANGE), box)
+
+    def _enter(self, element, now, value):
+        self._keys(element, [win32con.VK_RETURN])
+
+    def _keys(self, element, keys):
+        """Only if this very field has the keyboard, so that nothing can land in another window."""
+        for _ in range(12):
+            try:
+                if win32gui.GetForegroundWindow() != self.front:
+                    win32gui.SetForegroundWindow(self.front)
+                element.SetFocus()
+            except (win32gui.error, comtypes.COMError):
+                pass
+            time.sleep(.08)
+            focused = self.ui.GetFocusedElement()
+            if win32gui.GetForegroundWindow() == self.front and focused and self.ui.CompareElements(focused, element):
+                for key in keys:
+                    if win32gui.GetForegroundWindow() != self.front:
+                        raise RuntimeError('another window came to the front while typing')
+                    _tap(key)
+                return
+        raise LookupError('the field could not get the keyboard, because another window is in front')
+
+    def table(self, app, address, text, ready):
+        """Put a table into an empty Google sheet and give back what the sheet shows once ready(that) is true. The sheet is empty again afterwards
+        and its tab closed, and the person has the old clipboard back. Every key goes to this one window with this one page, or nowhere."""
+        self.open_page(app, address)
+        for _ in range(20):
+            page = next((str(c['value']) for c in self.look(app)['controls'] if c['role'] == 'text' and '://' in str(c['value'])), '')
+            if '/spreadsheets/d/' in page:
+                break
+            time.sleep(.5)
+        else:
+            raise LookupError('Google asks to sign in' if 'accounts.google' in page else 'the empty sheet did not open')
+        window, title = self.front, win32gui.GetWindowText(self.front)
+        old = _clipboard()
+
+        def press(*keys):
+            for _ in range(15):
+                if win32gui.GetForegroundWindow() == window:
+                    break
+                try:
+                    win32gui.SetForegroundWindow(window)
+                except win32gui.error:
+                    pass
+                time.sleep(.1)
+            if win32gui.GetForegroundWindow() != window or win32gui.GetWindowText(window) != title:
+                raise LookupError('another window or page came to the front')
+            for key in keys:
+                _tap(key, up=False)
+            for key in reversed(keys):
+                _tap(key, down=False)
+        try:
+            _clipboard([(win32con.CF_UNICODETEXT, text)])
+            press(win32con.VK_CONTROL, ord('V'))
+            shown = ''
+            for wait in (2, 2, 3, 4, 6, 8):
+                time.sleep(wait)
+                _clipboard([(win32con.CF_UNICODETEXT, '')])
+                press(win32con.VK_CONTROL, ord('C'))            # what was pasted is still selected
+                time.sleep(.8)
+                shown = dict(_clipboard()).get(win32con.CF_UNICODETEXT, '')
+                if ready(shown):
+                    break
+            press(win32con.VK_DELETE)
+            try:
+                time.sleep(3)                               # Google saves it first
+                press(win32con.VK_CONTROL, ord('W'))        # the tab that was opened for this
+            except LookupError:
+                pass                                        # the person is somewhere else by now: the tab stays
+            return shown
+        finally:
+            _clipboard(old)
 
     def _switch(self, element, now, value):
         if now['role'] == 'radio':
@@ -410,6 +582,13 @@ class Windows:
             self._pattern(element, 'Value').SetValue(value)
         elif slider.CurrentMinimum <= number <= slider.CurrentMaximum:
             slider.SetValue(number)
+            if element.CurrentControlType == SPINNER:
+                time.sleep(.1)
+                box, most = element.GetCurrentPropertyValue(HAS_TEXT), slider.CurrentMaximum
+                empty = not element.GetCurrentPropertyValue(VALUE) if box else now['value'] == ''
+                if slider.CurrentValue != number or empty:       # the parts of a date or time only listen to the keyboard
+                    digits = f'{number:0{len(f"{most:.0f}") if most < 100 and not box else 1}.0f}'
+                    self._keys(element, [ord('AP'[int(number) - 1])] if 'AM/PM' in now['name'] else [win32con.VK_NUMPAD0 + int(d) for d in digits])
         else:
             raise LookupError(f'use a number from {slider.CurrentMinimum:g} to {slider.CurrentMaximum:g}')
 
