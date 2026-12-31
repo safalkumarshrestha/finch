@@ -19,6 +19,18 @@ class Packaging(unittest.TestCase):
         headings={re.sub(r'[^\w -]','',h).lower().replace(' ','-') for h in re.findall(r'^#+ (.+)$',text,re.M)}
         self.assertLessEqual(set(re.findall(r'\]\(#([^)]+)\)',text)),headings)
 
+    def test_the_page_says_what_the_readme_says(self):
+        """docs/index.html repeats numbers and names files, so a new measurement or a moved file must reach it too."""
+        page=(build_app.HERE/'docs/index.html').read_text(encoding='utf-8')
+        rows=re.findall(r'\| ([\d,]+) \| ([\d,]+) \| \**\$0(\.\d+)\** \| \**\$0(\.\d+)\** \|',(build_app.HERE/'README.md').read_text(encoding='utf-8'))
+        self.assertEqual(len(rows),10)
+        for row in rows:
+            with self.subTest(row): self.assertIn(', '.join(n.replace(',','') for n in row)+']',page)
+        self.assertIn(f'Finch {assistant.VERSION}.',page)
+        for path in set(re.findall(r"'(finch/[\w/.]+)'\]|blob/main/([^\"]+)",page)):
+            with self.subTest(path): self.assertTrue((build_app.HERE/(path[0] or path[1])).exists())
+        self.assertFalse(re.search(r'(?:src=|url\(|@import|<link[^>]+href=)["\' ]*(?:https?:)?//',page),'the page loads something from outside')
+
     def test_undone_work_never_counts_as_right(self):
         compare_tokens.check()
     def test_no_fixed_keys_or_passwords(self):
