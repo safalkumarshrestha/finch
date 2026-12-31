@@ -1,7 +1,7 @@
 import unittest,re,json,tempfile,zipfile
 from pathlib import Path
 from finch import assistant
-from tools import build_app
+from tools import build_app,compare_tokens
 class Packaging(unittest.TestCase):
     def test_one_version_everywhere(self):
         for name,where in {'README.md':r'^# Finch (\S+)','older/README.txt':r'^FINCH (\S+)','older/Browser/manifest.json':r'"version": "(.+?)"','older/Browser/README.txt':r'^FINCH (\S+)','older/Native/README.txt':r'^FINCH (\S+)',
@@ -19,6 +19,8 @@ class Packaging(unittest.TestCase):
         headings={re.sub(r'[^\w -]','',h).lower().replace(' ','-') for h in re.findall(r'^#+ (.+)$',text,re.M)}
         self.assertLessEqual(set(re.findall(r'\]\(#([^)]+)\)',text)),headings)
 
+    def test_undone_work_never_counts_as_right(self):
+        compare_tokens.check()
     def test_no_fixed_keys_or_passwords(self):
         """Keys come from the settings or the environment. Even the tests make up a new one each time."""
         known=r'sk-[A-Za-z0-9]|AIza[\w-]{20}|hf_[A-Za-z0-9]{16}|gh[pousr]_[A-Za-z0-9]{16}|github_pat_|AKIA[0-9A-Z]{16}|gsk_[A-Za-z0-9]{16}|xox[abp]-|BEGIN [A-Z ]*PRIVATE KEY'

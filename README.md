@@ -6,7 +6,9 @@ An AI assistant for your Windows PC. Type or say a task, approve the plan, and F
 
 **The main idea: the AI only suggests steps. Finch checks every one against fixed rules before it does anything, and reads the result afterwards.**
 
-[What it can do](#what-it-can-do) · [Start](#start) · [Architecture](#architecture) · [How a task runs](#how-a-task-runs) · [Safety](#safety-rules) · [Your data](#what-leaves-your-pc) · [The parts](#the-parts-in-detail) · [Tests](#tests-and-results) · [Limits](#limits)
+**Why use it: fewer tokens for the same work.** In our test with ten small file tasks, Finch used **61% fewer tokens** and cost **30% less** than Claude alone, and both got everything right. It is a small test, and in one of the ten tasks Finch cost more: [see all numbers](#cost-with-finch-and-without).
+
+[What it can do](#what-it-can-do) · [Start](#start) · [Architecture](#architecture) · [How a task runs](#how-a-task-runs) · [Safety](#safety-rules) · [Your data](#what-leaves-your-pc) · [The parts](#the-parts-in-detail) · [Tests](#tests-and-results) · [Cost](#cost-with-finch-and-without) · [Limits](#limits)
 
 ## What it can do
 
@@ -210,6 +212,36 @@ Finch also sat exams with everyday tasks it had not seen before, on a real PC wi
 | Word and Excel files | 28 of 29 |
 
 The exams are small. Claude wrote the tasks and was also the judge, so expect less in your own daily work.
+
+### Cost: with Finch and without
+
+Ten small file tasks, each done twice with Finch and twice by Claude alone (Claude Code with its own tools). Same model (Claude Opus 5.6), same files, same rules for "right". Measured on 2026-12-31.
+
+| Average per task | Claude alone | With Finch | Difference |
+|---|---|---|---|
+| Tokens | 29,087 | 11,277 | **61% fewer** |
+| Cost by the token | $0.058 | $0.041 | **30% less** |
+| Time | 11 s | 9 s | |
+| Right | 20 of 20 | 20 of 20 | the same |
+
+| Task | Tokens alone | Tokens with Finch | Cost alone | Cost with Finch |
+|---|---|---|---|---|
+| Add a month to an Excel file with a chart | 36,220 | 15,058 | $0.094 | $0.044 |
+| Correct an invoice in Excel | 29,400 | 9,558 | $0.057 | $0.027 |
+| Who owes me the most? | 18,552 | 9,351 | $0.042 | $0.024 |
+| Change one phone number among 400 customers | 29,692 | 23,850 | **$0.056** | $0.128 |
+| Change date and time in a Word letter | 29,848 | 9,552 | $0.058 | $0.027 |
+| Change and remove rows in a Word table | 33,474 | 9,525 | $0.076 | $0.027 |
+| Make a new Word file | 28,233 | 4,682 | $0.054 | $0.014 |
+| Rename ten photos | 28,839 | 10,523 | $0.053 | $0.044 |
+| Add up sales for each shop | 28,814 | 10,695 | $0.049 | $0.041 |
+| Join two guest lists | 27,798 | 9,978 | $0.044 | $0.032 |
+
+- **Where Finch loses:** with a long table it sends the whole table to the AI, so that task cost more than twice as much.
+- **Why tokens and cost differ:** most tokens of Claude alone are read again from its cache, which is cheap.
+- **What this does not show:** web pages, other apps, long jobs, other AI tools, or the first task after a long break, when nothing is in the cache. Twenty runs for each side are few, and Claude wrote the tasks.
+
+Repeat it on your own PC and plan: `python -m tools.compare_tokens run results 2`.
 
 ## Limits
 

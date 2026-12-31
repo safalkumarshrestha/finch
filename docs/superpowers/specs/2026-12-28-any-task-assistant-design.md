@@ -123,6 +123,15 @@ costs much more of the plan than a job with files: comparing two shops took 9 qu
 Claude wrote the tasks and judged. Lessons worth keeping: a Store app's program can have another name than the app (Clock is Time.exe); a save window ignores a name until it hears of the
 change; a pop-up label is not the app's window; many web pages ignore a field if no key was pressed in it.
 
+### Tokens: with Finch and with Claude alone (2026-12-31)
+
+`tools/compare_tokens.py`: ten new file tasks, twice on each side, Finch frozen, rules tested both ways before the run. Claude alone was Claude Code with commands, read, write, edit
+and search, without plugins or settings, and with a Python that has openpyxl, python-docx and pandas. Finch: 225,540 tokens and $0.82 for 20 runs; Claude alone: 581,740 and $1.17. All 40 right.
+Without the 400-row table Finch used 66% fewer tokens and cost 47% less; on that table it cost $0.128 against $0.056, because it reads the whole file. A way to look up only the
+matching rows would repair that. Claude alone needs a larger instruction text and about one question more, to check its own work. Only Finch left the worked-out sums
+in the corrected invoice, so that a preview without Excel shows them, and only Finch kept the old version of each changed file.
+In one trial before the run, when nothing of Finch was in the cache yet, the letter cost $0.055 against $0.061.
+
 ## The RL part (connected to the assistant through `brain.py`, waiting for a good enough model)
 
 A planner suggests 3 to 5 sensible actions, a small RL model picks one, and the safety rules still have the last word.
