@@ -186,7 +186,7 @@ The results in the sections around this one were measured before these changes.
 
 ### Practice on web pages, in private Edge windows
 
-**Since 2026-12-29: practice from real visits.** `python practice_browser.py collect` opens each public site in `sites.txt` in a
+**Since 2026-12-29: practice from real visits.** `python -m tools.practice_browser collect` opens each public site in `sites.txt` in a
 private Edge, follows two plain, harmless links, and saves what each page showed. Kept: names of links, buttons and fields,
 no email addresses or phone numbers, nothing typed, no pages behind a "verify you are human" check. 142 sites were usable,
 116 to practise on and 26 kept for the exam, plus 265 pages that the links really led to. A copied link now leads to that
@@ -209,7 +209,7 @@ finished 97% with no damage (about 90 tasks each, made-up pages). Practising in 
 measurable and is far slower, so copies do the teaching and the browser is for the exam.
 
 `pages.json` holds the names of the buttons, links and fields on 24 real public pages, each visited once without an account:
-16 to practise on and 8 for the exam. `python practice_browser.py` trains and sits the exam, about 8 minutes. Add `exam`
+16 to practise on and 8 for the exam. `python -m tools.practice_browser` trains and sits the exam, about 8 minutes. Add `exam`
 for the exam only. Live practice may only follow plain links: no buttons, typing, downloads or risky words. The private
 windows use an empty temporary profile that is deleted at the end.
 
@@ -265,7 +265,7 @@ The first pages were rightly called ugly: plain boxes, no photos, old fonts. For
   hidden, cut off or overlapping text, and the contrast with the real pixels behind each text, also on photos. The AI may repair it once.
   Finch's own modern look is the backup.
 - RL learns which styles to try first (`looks.json`): a little from what Edge measured, and five times as much from the look the person picks.
-  `looks.py try <site> all huggingface` trains without any clicks. Measurements say whether a look works, not whether it is beautiful.
+  `python -m finch.websites.looks try <site> all huggingface` trains without any clicks. Measurements say whether a look works, not whether it is beautiful.
 - The AIs are only used in the browser, as the person asked: no Codex, Claude or `agy` programs. Finch opens the question, the person presses the
   copy button, Finch does the rest. Pressing it for them is against the terms of ChatGPT and, for Gemini's chat pages, of Google (robots.txt).
 
@@ -299,9 +299,12 @@ The first six looks of the Nepal landmarks site (2026-12-30) were still made and
 
 ## Build notes
 
+- **Folders (2026-12-31).** All files used to lie side by side in the main folder. Now the assistant is in `finch/` (`ai`, `apps`, `files`, `websites`),
+  its tests in `tests/`, building and practice in `tools/`, and everything from before version 0.1 in `older/`, with its own tests. This document gives
+  file names without the folder. `older/` keeps its old inner order, so its parts still find each other; only its voice comes from `finch/`.
 - New file `assistant.py`, with a small approval window like Finch's existing panels. Portable's command box
   can open it once it works.
-- Reuse the Windows reader in `Native/inspect_app.py`, `WinBoxes` in `Native/controls.py`, and the read and send
+- Reuse the Windows reader in `older/Native/inspect_app.py`, `WinBoxes` in `older/Native/controls.py`, and the read and send
   code in `action_loop.WindowsActions`. Do not reuse `action_loop.Review`: it needs text recognition and stops
   whenever a window's contents change.
 - Official `anthropic` Python package, model `claude-opus-5-6`, medium effort, Messages API with our own loop so

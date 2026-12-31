@@ -170,17 +170,22 @@ ChatGPT, Gemini and Claude can be used through their websites. There you press t
 
 ### Files in this project
 
-| Files | What |
-|---|---|
-| `assistant.py`, `assistant_window.py`, `voice.py` | the centre, the window, voice |
-| `providers.py`, `brain.py`, `chooser.py` | the AIs, the offline brain, the learning model |
-| `windows_apps.py` | apps and web pages |
-| `files.py`, `office.py`, `sums.py`, `show.py`, `sheets.py` | files, Word and Excel |
-| `builder.py`, `looks.py`, `browser_ai.py` | websites |
-| `practice.py`, `practice_browser.py` | practice for the learning model |
-| `build_app.py`, `.github/` | builds `Finch.exe` |
-| `test_*.py`, `test_*.js` | tests |
-| `Portable/`, `Browser/`, `Native/`, `finch.py`, `workbench.py` and others | older parts: phone version, browser extension, routines; see `README.txt` |
+```
+Setup.cmd, Assistant.cmd    start here
+finch/                      the assistant
+    assistant.py            the centre: rules, approval, checks
+    assistant_window.py     the window
+    ai/                     the AIs, the offline brain, the learning model
+    apps/                   Windows apps, web pages, voice
+    files/                  files, Word and Excel
+    websites/               the website builder and its fonts
+tests/                      tests of the assistant
+tools/                      build Finch.exe, practice for the learning model, release check
+docs/                       the design, with reasons and measurements
+older/                      parts from before version 0.1, with their own tests
+```
+
+The older parts are a version for the phone, a browser extension and taught routines. The assistant does not need them; see `older/README.txt`.
 
 More about the design, the reasons and all measurements: [design document](docs/superpowers/specs/2026-12-28-any-task-assistant-design.md).
 
@@ -189,6 +194,8 @@ More about the design, the reasons and all measurements: [design document](docs/
 ```
 .venv\Scripts\python.exe -m unittest
 ```
+
+Run the same command as `..\.venv\Scripts\python.exe -m unittest` in the folder `older` for the older parts.
 
 There are more than 650 Python tests and 25 JavaScript test files. Some tests open Edge and small windows by themselves, so leave the keyboard alone while they run.
 
@@ -214,4 +221,4 @@ The exams are small. Claude wrote the tasks and was also the judge, so expect le
 
 ## Built with
 
-Python and Tkinter, Windows UI Automation, Microsoft Edge, Claude, Ollama, Whisper (`faster-whisper`), `openpyxl`, `pypdf` and PyInstaller. The fonts for websites are under the SIL Open Font License, see `fonts/`.
+Python and Tkinter, Windows UI Automation, Microsoft Edge, Claude, Ollama, Whisper (`faster-whisper`), `openpyxl`, `pypdf` and PyInstaller. The fonts for websites are under the SIL Open Font License, see `finch/websites/fonts/`.

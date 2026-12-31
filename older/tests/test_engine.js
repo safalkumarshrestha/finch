@@ -1,0 +1,16 @@
+const F=require("../Portable/engine.js"),assert=require("node:assert/strict");
+const d=F.initial();
+F.teach(d,"trip idea",["note","map"],{});
+F.teach(d,"trip idea",["search"],{});
+const first=F.parse(d,"Trip idea Pokhara");
+assert.equal(first.payload,"Pokhara");
+assert.deepEqual(first.steps,["note","map"]);
+F.rate(first,-1);
+assert.deepEqual(F.parse(JSON.parse(JSON.stringify(d)),"trip idea: Kathmandu").steps,["search"]);
+assert.throws(()=>F.parse(d,"nonsense"));
+assert.throws(()=>F.validate(["files"],{}));
+assert.throws(()=>F.validate(["search","note"],{}));
+assert.equal(F.link("map","A & B",{android:true}),"intent:0,0?q=A%20%26%20B#Intent;scheme=geo;end");
+assert.equal(F.link("shortcut","A & B",{apple:true}),"shortcuts://run-shortcut?name=A%20%26%20B");
+assert.equal(F.parse(d,"take a note hello").payload,"hello");
+console.log("Engine assertions passed.");

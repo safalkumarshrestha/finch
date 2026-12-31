@@ -11,7 +11,7 @@ python -m venv .venv
 if errorlevel 1 goto fail
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 if errorlevel 1 goto fail
-.venv\Scripts\python.exe -c "from desktop import Desktop; Desktop()"
+.venv\Scripts\python.exe -c "from finch.apps.windows_apps import Windows; Windows()"
 if errorlevel 1 goto fail
 echo Ready. Open Start.cmd.
 pause
